@@ -1,10 +1,10 @@
 # Feature status: implemented, simulated, awaiting real-world testing
 
-Version 1.18.0. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
+Version 1.18.1. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
 
 How each feature has been tested:
 - **Real PC**: run on the real Windows 11 test computer (the test PC). Most of these were read-only runs.
-- **Automated**: unit and scenario tests against a simulated Windows or Linux system (338 tests, all passing; 2 need a real model or internet and are skipped by default).
+- **Automated**: unit and scenario tests against a simulated Windows or Linux system (341 tests, all passing; 2 need a real model or internet and are skipped by default).
 - **Simulated only**: works in tests and on simulated systems, but has not run on real hardware yet.
 
 Every feature below is implemented and covered by automated tests. The last column shows what real-world
@@ -213,3 +213,28 @@ Known risks of this batch:
 | Wrong spelling corrections fixed ("causing" became "crashing", "hotspot" became "Wi-Fi"); "after the update" no longer hides what is broken | Automated | n/a |
 
 Known risks: the new repairs change Windows settings that were only simulated here; try them first on a PC that may be changed. Activation retry and OneDrive use the internet.
+
+## First tests on real Windows machines (1.18.1)
+
+Run by `.github/workflows/windows-test.yml` on GitHub-hosted **Windows Server 2025** machines, as administrator. The
+machines are deleted after each run. No personal computer was used.
+
+| Test | Result |
+|---|---|
+| Automatic tests under Windows | 341 run, 37 of them skipped there (they need PowerShell 7 or Linux and run elsewhere) |
+| Every Windows check for real | 75 of 75 run (1.18.0: 73) |
+| Break a setting, let the doctor repair it, measure the setting separately, undo it | 10 settings: sleep, wake timers, Fast Startup, desktop icons, previews, smooth text, USB write protection, USB storage, game recording, Game Mode |
+| Break something, repair it, diagnose again | print spooler, broken proxy, blocked camera, hijacked browser homepage |
+| A USB repair pointed at the computer's own disk | Refused |
+| Build; program opens and stays open; recovery program starts | Passed |
+
+Faults that only the real machines showed, all fixed in 1.18.1:
+- Leftover enrollment entries made an ordinary computer look like a company computer, so a hijacked browser was not repaired.
+- The Defender check failed when no scan had ever been run.
+- The check for suspicious programs failed when the app was started from PowerShell 7.
+- Explorer wrote the old value back after "Show desktop icons". The repair now uses the desktop itself.
+- A correct internet repair was called "partly fixed" when www.microsoft.com refused that network.
+
+**Not shown by this:** Windows 11 Home/Pro (the machines run Windows Server), a standard user with permission prompts,
+real sound, Wi-Fi, Bluetooth, brightness, battery, printers, cameras, USB sticks, driver rollback, the recovery USB stick,
+disk split and Windows Setup.
