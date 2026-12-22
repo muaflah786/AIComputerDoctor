@@ -62,6 +62,19 @@ def make_disk():
     sh(["bcdboot", "W:\\Windows", "/s", "S:", "/f", "UEFI"])
 
 
+STICK = WORK / "stick.vhdx"
+
+
+def make_stick():
+    """The same content as the real recovery stick: FAT32 with the files make_recovery_usb.ps1 prepared."""
+    diskpart(f"create vdisk file={STICK} maximum=4096 type=expandable", f"select vdisk file={STICK}", "attach vdisk", "convert mbr",
+             "create partition primary", "active", "format quick fs=fat32 label=AICD", "assign letter=U")
+    code = subprocess.run(["robocopy", str(PE / "media"), "U:\\", "/E", "/NFL", "/NDL", "/NJH", "/NJS"], capture_output=True).returncode
+    if code >= 8:
+        raise RuntimeError(f"copying to the stick failed ({code})")
+    diskpart(f"select vdisk file={STICK}", "detach vdisk")
+
+
 def detach():
     diskpart(f"select vdisk file={VHD}", "detach vdisk")
 
@@ -201,15 +214,13 @@ class VM:
     MODES = [["-accel", "whpx,kernel-irqchip=off"], ["-accel", "whpx,kernel-irqchip=off", "-cpu", "Westmere"], ["-accel", "tcg,thread=multi", "-cpu", "max"]]
     mode = None                     # the first way of running that really showed a picture
 
-    def __init__(self, out: Path, name: str, iso=None):
+    def __init__(self, out: Path, name: str, stick=None):
         self.out, self.name, self.n, self.port = out, name, 0, 4445
         for mode in ([VM.mode] if VM.mode else VM.MODES):
             self.port += 1
             try:
-                self._start(mode, iso)
-                for _ in range(45):                    # also answers "Press any key to boot from CD or DVD"
-                    self.cmd("sendkey ret")
-                    time.sleep(0.6)
+                self._start(mode, stick)
+                time.sleep(25)
                 px, _ = self.shot("start")
                 lit = sum(1 for p in px if p > 25)
                 print("virtual PC", name, mode, "lit points:", lit, flush=True)
@@ -221,14 +232,14 @@ class VM:
             self.stop()
         raise RuntimeError("the virtual PC never showed a picture")
 
-    def _start(self, mode, iso):
+    def _start(self, mode, stick):
         q = Path(r"C:\Program Files\qemu")
         args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", *mode,
                 "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}",
-                "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if iso else 1}",
+                "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if stick else 1}",
                 "-nic", "none", "-monitor", f"tcp:127.0.0.1:{self.port},server,nowait"]
-        if iso:
-            args += ["-drive", f"file={iso},media=cdrom,if=none,id=cd", "-device", "ide-cd,drive=cd,bus=ahci.1,bootindex=1"]
+        if stick:
+            args += ["-device", "qemu-xhci,id=xhci", "-drive", f"file={stick},format=vhdx,if=none,id=usb", "-device", "usb-storage,drive=usb,bus=xhci.0,removable=on,bootindex=1"]
         self.logfile = self.out / f"qemu-{self.name}-{self.port}.log"
         self.log = open(self.logfile, "wb")
         self.p = subprocess.Popen(args, stdout=self.log, stderr=self.log)
@@ -241,6 +252,8 @@ class VM:
         raise RuntimeError("did not start: " + self.logfile.read_text(errors="replace")[-300:])
 
     def cmd(self, c):
+        if self.p.poll() is not None:
+            raise RuntimeError("the virtual PC stopped: " + self.logfile.read_text(errors="replace")[-300:])
         self.s.sendall((c + "\n").encode())
         time.sleep(0.25)
 
@@ -261,20 +274,26 @@ class VM:
             small = im.convert("L").resize((64, 36))
             return list(small.getdata()), im.convert("RGB").resize((32, 18))
 
-    def wait_still(self, label, min_s, max_s):
-        """Wait until the picture has not changed for a while."""
-        start, last, same = time.time(), None, 0
-        while time.time() - start < max_s:
+    def wait_changed(self, label, before, max_s):
+        """Wait until the picture is really a different one than `before`, and has then stopped changing. Returns that picture."""
+        def look():
             px, _ = self.shot("tmp")
             (self.out / f"{self.name}-{self.n:02d}-tmp.png").unlink()
-            diff = 999 if last is None else sum(abs(a - b) for a, b in zip(px, last)) / len(px)
-            same = same + 1 if diff < 0.6 and max(px) > 60 else 0
+            return px
+
+        def diff(a, b):
+            return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+        start, last, same = time.time(), before, 0
+        while time.time() - start < max_s:
+            px = look()
+            same = same + 1 if diff(px, last) < 0.4 and diff(px, before) > 1.5 and sum(1 for v in px if v > 25) > 20 else 0
             last = px
-            if same >= 4 and time.time() - start > min_s:
+            if same >= 5:
                 break
-            time.sleep(4)
+            time.sleep(5)
         self.shot(label)
-        return round(time.time() - start)
+        print(f"{label}: {'reached' if same >= 5 else 'NOT reached'} after {time.time() - start:.0f} s", flush=True)
+        return last
 
     def stop(self):
         try:
@@ -294,14 +313,17 @@ def boot_test(out: Path) -> list[dict]:
     make_disk()
     remove_bcd()                                   # the PC cannot start any more
     detach()
-    iso = Path(os.environ["AICD_ISO"])
-    vm = VM(out, "1-usb", iso)
-    t = vm.wait_still("doctor-menu", 60, 1500)
-    print("menu after", t, "s", flush=True)
+    make_stick()
+    vm = VM(out, "0-broken-pc")                    # Windows' own error screen
+    vm.shot("does-not-start")
+    vm.stop()
+    vm = VM(out, "1-usb", STICK)
+    logo, _ = vm.shot("logo")
+    loading = vm.wait_changed("doctor-menu", logo, 2400)
     vm.type("3\n")                                 # fix everything
-    vm.wait_still("fix-everything-plan", 40, 900)
+    plan = vm.wait_changed("fix-everything-plan", loading, 900)
     vm.type("YES\n")
-    vm.wait_still("fixed", 60, 900)
+    vm.wait_changed("fixed", plan, 900)
     vm.stop()
     diskpart(f"select vdisk file={VHD}", "attach vdisk")
     time.sleep(5)
@@ -312,7 +334,8 @@ def boot_test(out: Path) -> list[dict]:
     rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got.strip().endswith("True"), "detail": got.strip()[-200:]})
     detach()
     vm = VM(out, "2-own-disk")
-    vm.wait_still("started-from-own-disk", 60, 1200)
+    first, _ = vm.shot("first")
+    vm.wait_changed("started-from-own-disk", first, 1200)
     _, rgb = vm.shot("final")
     vm.stop()
     green = sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
