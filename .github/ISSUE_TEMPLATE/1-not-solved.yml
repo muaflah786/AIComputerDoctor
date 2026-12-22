@@ -1,0 +1,21 @@
+name: Problem not solved
+description: The doctor did not understand, find or fix my computer problem
+labels: ["problem not solved"]
+body:
+  - type: markdown
+    attributes: { value: "Please remove names, e-mail addresses and serial numbers. The app's technician report can do this for you." }
+  - type: input
+    id: typed
+    attributes: { label: "What did you type into the doctor?", placeholder: my laptop has no sound }
+    validations: { required: true }
+  - type: textarea
+    id: happened
+    attributes: { label: "What did the doctor say or do, and what is really wrong?" }
+    validations: { required: true }
+  - type: dropdown
+    id: windows
+    attributes: { label: "Windows version", options: [Windows 11, Windows 10, Windows 7, It does not start (USB stick), Linux] }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "App version (bottom left in the window)" }

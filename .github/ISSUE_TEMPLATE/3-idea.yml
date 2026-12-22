@@ -1,0 +1,8 @@
+name: Idea
+description: A problem the doctor should learn to fix, or another improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "What should it do, and who does it help?" }
+    validations: { required: true }

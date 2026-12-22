@@ -95,7 +95,7 @@ handle fail the run (important on Windows, where open handles lock files).
 
 ## How to complete testing on Windows
 
-The fastest way: push the project to a GitHub repository. `.github/workflows/windows.yml` runs on a
+The fastest way: push the project to a GitHub repository. `.github/workflows/windows-test.yml` runs on a
 free Windows Server runner, executes the unit and PowerShell tests, runs **read-only** diagnoses
 (`--health`, full check-up, "no sound", network, slow PC) against that real machine, uploads their
 output as the `real-windows-diagnosis` artifact, builds the executable and checks that it starts.
