@@ -110,6 +110,14 @@ def disk_test(out: Path) -> list[dict]:
         remove_bcd()
         return fix("boot_missing")
 
+    def empty_and_no_letter():
+        shutil.rmtree(S / "EFI")
+        sh(["powershell", "-NoProfile", "-Command", "Get-Partition -DriveLetter S | Remove-PartitionAccessPath -AccessPath 'S:\\'"])
+        d._roots = [W]                                    # as in Windows PE, where this partition has no letter
+        r = fix("boot_missing")
+        d._roots = [W, S]
+        return r
+
     def damaged():
         remove_bcd()
         BCD.write_bytes(b"not a boot configuration" * 500)
@@ -168,6 +176,7 @@ def disk_test(out: Path) -> list[dict]:
 
     test("A working disk is not called broken", lambda: (not bad(), [(i.id, i.detail[:150]) for i in bad()]))
     test("Boot files deleted", missing)
+    test("Start-up partition empty and without a letter", empty_and_no_letter)
     test("Boot configuration damaged", damaged)
     test("Windows missing from the boot menu", no_entry)
     test("Fix everything with one YES", everything)
@@ -189,7 +198,7 @@ class VM:
         self.out, self.name, self.n = out, name, 0
         q = Path(r"C:\Program Files\qemu")
         vars_ = WORK / f"vars-{name}.fd"
-        shutil.copy(q / "share" / "edk2-i386-vars.fd", vars_)
+        vars_.write_bytes(b"\xff" * 540672)             # empty settings memory; the firmware prepares it itself
         args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std",
                 "-accel", "whpx,kernel-irqchip=off", "-accel", "tcg,thread=multi", "-cpu", "max",
                 "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}", "-drive", f"if=pflash,format=raw,file={vars_}",

@@ -20,6 +20,7 @@ from ..core.history import History
 from ..core.logger import get_logger
 from ..core.models import RISK_DISRUPTIVE, DiagnosisSession, Finding, Repair
 from ..engine.engine import OUTCOME_TEXT, Engine
+from ..config import resource_path
 from ..monitor import control as mon_control
 from ..monitor.health import HealthMonitor, HealthReport
 from ..nlp.llm import LocalLLM
@@ -261,7 +262,11 @@ class App:
         self.sidebar.pack_propagate(False)
         brand = tk.Frame(self.sidebar, bg=T.SIDEBAR)
         brand.pack(fill="x", pady=(22, 26), padx=18)
-        tk.Label(brand, text="✚", fg="#60A5FA", bg=T.SIDEBAR, font=T.f(22, "bold")).pack(side="left")
+        try:
+            self._brand_img = tk.PhotoImage(file=str(resource_path("assets", "sidebar.png")))
+            tk.Label(brand, image=self._brand_img, bg=T.SIDEBAR).pack(side="left")
+        except tk.TclError:         # picture missing or unreadable: the name alone is enough
+            pass
         tk.Label(brand, text="AI Computer\nDoctor", fg="white", bg=T.SIDEBAR, font=T.f(13, "bold"),
                  justify="left").pack(side="left", padx=8)
         self.nav_buttons: dict[str, tk.Label] = {}

@@ -19,6 +19,7 @@ class FakeTools(offline.Commands):
         self.t = t
         self.calls = []
         self.locked = []
+        self.esp_letter = ""
         self.chkdsk_errors = False
         self.bcd_entry = "C:"
         self.sfc_bad = False
@@ -37,6 +38,8 @@ class FakeTools(offline.Commands):
             if args[1] == "query":
                 return 0, "    ProductName    REG_SZ    Windows 10 Pro\n    CurrentBuild    REG_SZ    26100\n"
             return 0, ""
+        if tool == "powershell" and ("GptType" in args[-1] or "IsActive" in args[-1]):
+            return 0, '[{"disk": 0, "part": 1, "letter": "%s"}]' % self.esp_letter
         if tool == "powershell":
             return 0, "False"
         if tool == "mountvol":
@@ -267,6 +270,31 @@ class RescueTests(unittest.TestCase):
         self.assertIn("rebuild_boot: fixed", reports[0].read_text())
 
 
+
+
+class StartPartitionTests(unittest.TestCase):
+    """Found on a real virtual disk: with the boot files completely gone the start-up partition was not found."""
+
+    def setUp(self):
+        self.rig = Rig()
+        self.addCleanup(self.rig.tmp.cleanup)
+        self.d, self.t = self.rig.doctor, self.rig.tools
+        self.d._roots = [self.rig.c]
+
+    def test_partition_without_a_letter_gets_one(self):
+        self.assertEqual(self.d._bcd_path(), (None, "S:"))
+        self.assertTrue(any("Add-PartitionAccessPath -DiskNumber 0 -PartitionNumber 1 -AccessPath 'S:\\'" in a[-1] for a in self.t.calls))
+
+    def test_existing_letter_is_used_and_usb_is_excluded(self):
+        self.t.esp_letter = "V"
+        self.assertEqual(self.d._bcd_path()[1], "V:")
+        self.assertFalse(any("Add-PartitionAccessPath" in a[-1] for a in self.t.calls))
+        self.assertTrue(any("BusType -ne 'USB'" in a[-1] for a in self.t.calls))
+
+    def test_old_computers_use_the_active_partition(self):
+        self.d._firmware = "bios"
+        self.assertEqual(self.d._bcd_path()[1], "S:")
+        self.assertTrue(any("$_.IsActive" in a[-1] for a in self.t.calls))
 
 
 class BuilderScriptTests(unittest.TestCase):
