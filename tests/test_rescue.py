@@ -281,10 +281,13 @@ class StartPartitionTests(unittest.TestCase):
         self.addCleanup(self.rig.tmp.cleanup)
         self.d, self.t = self.rig.doctor, self.rig.tools
         self.d._roots = [self.rig.c]
+        self.has = {}
+        self.d.letters = lambda: self.has
 
-    @staticmethod
-    def part(disk, same, letter=""):
-        return {"disk": disk, "part": 1, "same": same, "letter": letter}
+    def part(self, disk, same, letter=""):
+        if letter:
+            self.has[(disk, 1)] = letter
+        return {"disk": disk, "part": 1, "same": same}
 
     def test_partition_without_a_letter_gets_one(self):
         self.t.partitions = [self.part(0, True)]

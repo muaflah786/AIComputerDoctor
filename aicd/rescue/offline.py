@@ -114,6 +114,34 @@ def size_of(p: Path) -> int:
         return -1
 
 
+def drive_letters() -> dict:
+    if os.name != "nt":
+        return {}
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.restype = wintypes.HANDLE
+    k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    k.DeviceIoControl.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                  ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    used, out = k.GetLogicalDrives(), {}
+    for n, c in enumerate(string.ascii_uppercase):
+        if not used >> n & 1:
+            continue
+        h = k.CreateFileW(f"\\\\.\\{c}:", 0, 3, None, 3, 0, None)        # no read or write access is requested
+        if h in (None, wintypes.HANDLE(-1).value):
+            continue
+        try:
+            number, size = (wintypes.DWORD * 3)(), wintypes.DWORD()
+            if k.DeviceIoControl(h, 0x2D1080, None, 0, number, ctypes.sizeof(number), ctypes.byref(size), None):   # IOCTL_STORAGE_GET_DEVICE_NUMBER
+                if number[0] == 7:                                         # FILE_DEVICE_DISK
+                    out.setdefault((number[1], number[2]), c)
+        finally:
+            k.CloseHandle(h)
+    return out
+
+
 # ------------------------------------------------------------------------------------------- model
 @dataclass
 class WindowsInstall:
@@ -298,7 +326,7 @@ class RescueDoctor(ExtrasMixin):
 
     def _start_partition(self) -> Optional[str]:
         """Letter of the partition the computer starts from, found by its type, even when it is empty or has no letter.
-        (Get-Partition does not report the letter of such a partition; the volume list does.)
+        (The disk tools do not report the letter of such a partition, so each letter is asked for its partition.)
 
         Only the disk Windows is on counts. Another disk is used only if it is the single candidate; with several, writing
         boot files could change the wrong system. USB drives, this stick too, are never used."""
@@ -309,10 +337,8 @@ class RescueDoctor(ExtrasMixin):
             rows = self.ps_json(
                 f"$w = @(Get-Partition -DriveLetter '{win}' -ErrorAction SilentlyContinue)[0].DiskNumber; "
                 "$inside = @(Get-Disk | Where-Object { $_.BusType -ne 'USB' } | ForEach-Object { $_.Number }); "
-                "$vol = @{}; foreach ($v in @(Get-CimInstance Win32_Volume)) { if ($v.DriveLetter) { $vol[[string]$v.DeviceID] = ([string]$v.DriveLetter).Substring(0, 1) } }; "
                 f"@(Get-Partition | Where-Object {{ ({kind}) -and $inside -contains $_.DiskNumber }} | ForEach-Object {{ @{{ disk = $_.DiskNumber; "
-                "part = $_.PartitionNumber; same = ($_.DiskNumber -eq $w); letter = [string]@($_.AccessPaths | "
-                "ForEach-Object { if ($_ -match '^[A-Z]:') { $_.Substring(0, 1) } elseif ($vol[[string]$_]) { $vol[[string]$_] } })[0] } })")
+                "part = $_.PartitionNumber; same = ($_.DiskNumber -eq $w) } })")
         except Exception as exc:
             self.note(f"Start-up partition not found: {exc}")
             return None
@@ -322,15 +348,21 @@ class RescueDoctor(ExtrasMixin):
             self.note(f"No start-up partition on the Windows disk and {len(rows)} on other disks: none is used.")
             return None
         part = (own or rows)[0]
-        if part.get("letter"):
-            return f"{part['letter']}:"
+        place = (int(part["disk"]), int(part["part"]))
+        has = self.letters().get(place)
+        if has:
+            return f"{has}:"
         free = next((c for c in "STUVRQ" if not present(Path(f"{c}:\\"))), None)
         if not free:
             return None
         code, out = self.cmd.run(["powershell", "-NoProfile", "-Command",
-                                  f"Add-PartitionAccessPath -DiskNumber {int(part['disk'])} -PartitionNumber {int(part['part'])} "
+                                  f"Add-PartitionAccessPath -DiskNumber {place[0]} -PartitionNumber {place[1]} "
                                   f"-AccessPath '{free}:\\' -ErrorAction Stop"], 60)
-        return f"{free}:" if code == 0 else None
+        return f"{self.letters().get(place, free)}:" if code == 0 else None
+
+    def letters(self) -> dict:
+        """{(disk number, partition number): drive letter}, asked from Windows for every letter in use."""
+        return drive_letters()
 
     def _boot(self, win: WindowsInstall) -> list[Issue]:
         bcd, system = self._bcd_path()

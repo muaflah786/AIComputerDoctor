@@ -79,11 +79,12 @@ def detach():
     diskpart(f"select vdisk file={VHD}", "detach vdisk")
 
 
-BCD = S / "EFI" / "Microsoft" / "Boot" / "BCD"
+def bcd(letter="S") -> Path:
+    return Path(f"{letter}:\\") / "EFI" / "Microsoft" / "Boot" / "BCD"
 
 
-def remove_bcd():
-    for p in BCD.parent.glob("BCD*"):
+def remove_bcd(letter="S"):
+    for p in bcd(letter).parent.glob("BCD*"):
         sh(["attrib", "-r", "-s", "-h", str(p)], check=False)
         p.unlink()
 
@@ -105,6 +106,11 @@ def disk_test(out: Path) -> list[dict]:
         rows.append({"name": name, "ok": bool(ok), "detail": str(detail)[:500], "seconds": round(time.time() - t)})
         print(("PASS " if ok else "FAIL ") + name + " | " + str(detail)[:500], flush=True)
 
+    def esp() -> str:
+        return (d._start_partition() or "?")[0]
+
+    print("letters:", d.letters(), "start-up partition:", esp(), flush=True)
+
     def bad():
         return [i for i in d.diagnose(win) if i.severity == "critical"]
 
@@ -116,41 +122,33 @@ def disk_test(out: Path) -> list[dict]:
         d.attempts.clear()
         r = d.repair(next(i for i in found if i.id == expect), win, lambda t: True)
         left = [i.id for i in bad()]
-        now = d._start_partition()
-        print("start-up partition is", now, flush=True)
-        if now != "S:":                                   # Windows or the doctor chose another letter: back to S for the next test
-            for step in ((f"select volume {now[0]}", f"remove letter={now[0]}"), (f"select vdisk file={VHD}", "select partition 1", "assign letter=S")):
-                try:
-                    diskpart(*step)
-                except RuntimeError as exc:
-                    print("letter:", exc, flush=True)
-        listing = sh(["bcdedit", "/store", str(BCD), "/enum", "osloader"], check=False)
         letters = [c for c in "RSTUVQ" if Path(f"{c}:\\").exists()]
+        listing = sh(["bcdedit", "/store", str(bcd(esp())), "/enum", "osloader"], check=False)
         return r.outcome == "fixed" and not left and "partition=W:" in listing and len(letters) == 1, f"letters {letters}; {ids} -> {r.outcome}: {r.message}; left {left}"
 
     def missing():
-        remove_bcd()
+        remove_bcd(esp())
         return fix("boot_missing")
 
     def empty_and_no_letter():
-        shutil.rmtree(S / "EFI")
-        diskpart("select volume S", "remove letter=S")
+        now = esp()
+        shutil.rmtree(f"{now}:\\EFI")
+        diskpart(f"select volume {now}", f"remove letter={now}")
         d._roots = [W]                                    # as in Windows PE, where this partition has no letter
-        r = fix("boot_missing")
-        d._roots = [W, S]
-        return r
+        return fix("boot_missing")
 
     def damaged():
-        remove_bcd()
-        BCD.write_bytes(b"not a boot configuration" * 500)
+        now = esp()
+        remove_bcd(now)
+        bcd(now).write_bytes(b"not a boot configuration" * 500)
         return fix("boot_damaged")
 
     def no_entry():
-        sh(["bcdedit", "/store", str(BCD), "/delete", "{default}"])
+        sh(["bcdedit", "/store", str(bcd(esp())), "/delete", "{default}"])
         return fix("boot_no_entry")
 
     def everything():
-        remove_bcd()
+        remove_bcd(esp())
         d.attempts.clear()
         rs = d.fix_everything(win, d.diagnose(win))
         return [r.outcome for r in rs] == ["fixed"] and not bad(), [(r.repair, r.outcome, r.message[:80]) for r in rs]
@@ -165,10 +163,10 @@ def disk_test(out: Path) -> list[dict]:
         (usb / "AIComputerDoctorPE.exe").write_bytes(b"x")
         d._media = lambda: PE / "media"
         r = d.add_boot_entry(win)
-        txt = sh(["bcdedit", "/store", str(BCD), "/enum", "all"], check=False)
+        txt = sh(["bcdedit", "/store", str(bcd(esp())), "/enum", "all"], check=False)
         has = "AI Computer Doctor (recovery)" in txt and "ramdisk=[W:]" in txt
         r2 = d.remove_boot_entry(win)
-        txt2 = sh(["bcdedit", "/store", str(BCD), "/enum", "all"], check=False)
+        txt2 = sh(["bcdedit", "/store", str(bcd(esp())), "/enum", "all"], check=False)
         return (r.outcome, r2.outcome) == ("fixed", "fixed") and has and "AI Computer Doctor" not in txt2, f"{r.message} / {r2.message}"
 
     def split():
@@ -332,11 +330,14 @@ def boot_test(out: Path) -> list[dict]:
     vm.stop()
     diskpart(f"select vdisk file={VHD}", "attach vdisk")
     time.sleep(5)
-    got = sh(["powershell", "-NoProfile", "-Command",
-              "$d = @(Get-Disk | Where-Object Location -like '*pc.vhdx*')[0]; $p = Get-Partition -DiskNumber $d.Number | Where-Object GptType -eq "
-              "'{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; $v = @($p.AccessPaths | Where-Object { $_ -match '^[A-Z]:' })[0]; if (-not $v) { $p | Add-PartitionAccessPath -AccessPath 'S:\\'; $v = 'S:\\' }; "
-              "[string]$v + ' ' + [IO.File]::Exists($v + 'EFI\\Microsoft\\Boot\\BCD')"], check=False)
-    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got.strip().endswith("True"), "detail": got.strip()[-200:]})
+    try:
+        diskpart(f"select vdisk file={VHD}", "select partition 1", "assign letter=S")
+    except RuntimeError:
+        pass                                       # it already has a letter
+    where = [c for c in "RSTUVQ" if bcd(c).exists()]
+    listing = sh(["bcdedit", "/store", str(bcd(where[0])), "/enum", "osloader"], check=False) if where else "no boot configuration on the disk"
+    got = "winload.efi" in listing
+    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got, "detail": " ".join(listing.split())[:300]})
     detach()
     vm = VM(out, "2-own-disk")
     first, _ = vm.shot("first")
