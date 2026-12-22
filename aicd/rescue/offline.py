@@ -277,49 +277,57 @@ class RescueDoctor(ExtrasMixin):
         return []
 
     def _bcd_path(self) -> tuple[Optional[Path], Optional[str]]:
-        """Find the boot configuration store and the system partition's letter."""
-        if self.firmware() == "uefi":
-            for root in self.roots():
-                bcd = root / "EFI" / "Microsoft" / "Boot" / "BCD"
-                if present(bcd):
-                    return bcd, str(root)[:2]
-            letter = self._start_partition()
-            bcd = Path(f"{letter}\\EFI\\Microsoft\\Boot\\BCD")
-            return (bcd if letter and present(bcd) else None), letter
-        for root in self.roots():
-            bcd = root / "Boot" / "BCD"
-            if present(bcd) and present(root / "bootmgr"):
-                return bcd, str(root)[:2]
+        """The boot configuration store and the letter of the partition the computer starts from."""
+        inside = ("EFI", "Microsoft", "Boot", "BCD") if self.firmware() == "uefi" else ("Boot", "BCD")
         letter = self._start_partition()
-        bcd = Path(f"{letter}\\Boot\\BCD")
-        return (bcd if letter and present(bcd) else None), letter
+        if letter:
+            bcd = Path(letter + "\\").joinpath(*inside)
+            return (bcd if present(bcd) else None), letter
+        for root in self.roots():           # the disk tools gave no answer: look on the lettered drives
+            if self._is_boot_media(root):
+                continue
+            bcd = root.joinpath(*inside)
+            if present(bcd) and (inside[0] == "EFI" or present(root / "bootmgr")):
+                return bcd, str(root)[:2]
+        return None, None
+
+    @staticmethod
+    def _is_boot_media(root: Path) -> bool:
+        """This recovery stick, or a Windows installation stick or DVD: they have boot files of their own."""
+        return present(root / "sources" / "boot.wim")
 
     def _start_partition(self) -> Optional[str]:
         """Letter of the partition the computer starts from, found by its type, even when it is empty or has no letter.
         (Windows does not report such a letter in DriveLetter, only in AccessPaths.)
-        The disk Windows is on comes first; USB drives (this stick too) are never used."""
+
+        Only the disk Windows is on counts. Another disk is used only if it is the single candidate; with several, writing
+        boot files could change the wrong system. USB drives, this stick too, are never used."""
         uefi = self.firmware() == "uefi"
         win = next((str(r)[0] for r in self.roots() if present(r / "Windows" / "System32" / "config" / "SYSTEM")), "")
         kind = "$_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'" if uefi else "$_.IsActive"
         try:
             rows = self.ps_json(
                 f"$w = @(Get-Partition -DriveLetter '{win}' -ErrorAction SilentlyContinue)[0].DiskNumber; "
-                "@(Get-Disk | Where-Object { $_.BusType -ne 'USB' } | Sort-Object { $_.Number -ne $w } | "
-                f"Get-Partition -ErrorAction SilentlyContinue | Where-Object {{ {kind} }} | ForEach-Object {{ @{{ disk = $_.DiskNumber; "
-                "part = $_.PartitionNumber; letter = [string]@($_.AccessPaths | Where-Object { $_ -match '^[A-Z]:' } | ForEach-Object { $_.Substring(0, 1) })[0] } })")
+                "$inside = @(Get-Disk | Where-Object { $_.BusType -ne 'USB' } | ForEach-Object { $_.Number }); "
+                f"@(Get-Partition | Where-Object {{ ({kind}) -and $inside -contains $_.DiskNumber }} | ForEach-Object {{ @{{ disk = $_.DiskNumber; "
+                "part = $_.PartitionNumber; same = ($_.DiskNumber -eq $w); letter = [string]@($_.AccessPaths | "
+                "Where-Object { $_ -match '^[A-Z]:' } | ForEach-Object { $_.Substring(0, 1) })[0] } })")
         except Exception as exc:
             self.note(f"Start-up partition not found: {exc}")
             return None
         rows = rows if isinstance(rows, list) else ([rows] if rows else [])
-        if not rows:
+        own = [r for r in rows if r.get("same")]
+        if not own and len(rows) != 1:
+            self.note(f"No start-up partition on the Windows disk and {len(rows)} on other disks: none is used.")
             return None
-        if rows[0].get("letter"):
-            return f"{rows[0]['letter']}:"
+        part = (own or rows)[0]
+        if part.get("letter"):
+            return f"{part['letter']}:"
         free = next((c for c in "STUVRQ" if not present(Path(f"{c}:\\"))), None)
         if not free:
             return None
         code, out = self.cmd.run(["powershell", "-NoProfile", "-Command",
-                                  f"Add-PartitionAccessPath -DiskNumber {int(rows[0]['disk'])} -PartitionNumber {int(rows[0]['part'])} "
+                                  f"Add-PartitionAccessPath -DiskNumber {int(part['disk'])} -PartitionNumber {int(part['part'])} "
                                   f"-AccessPath '{free}:\\' -ErrorAction Stop"], 60)
         return f"{free}:" if code == 0 else None
 
