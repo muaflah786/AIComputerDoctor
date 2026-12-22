@@ -303,7 +303,7 @@ def boot_test(out: Path) -> list[dict]:
     time.sleep(5)
     got = sh(["powershell", "-NoProfile", "-Command",
               "$d = @(Get-Disk | Where-Object Location -like '*pc.vhdx*')[0]; $p = Get-Partition -DiskNumber $d.Number | Where-Object GptType -eq "
-              "'{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; $v = @($p.AccessPaths)[0]; if (-not $v) { $p | Add-PartitionAccessPath -AccessPath 'S:\\'; $v = 'S:\\' }; "
+              "'{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; $v = @($p.AccessPaths | Where-Object { $_ -match '^[A-Z]:' })[0]; if (-not $v) { $p | Add-PartitionAccessPath -AccessPath 'S:\\'; $v = 'S:\\' }; "
               "[string]$v + ' ' + [IO.File]::Exists($v + 'EFI\\Microsoft\\Boot\\BCD')"], check=False)
     rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got.strip().endswith("True"), "detail": got.strip()[-200:]})
     detach()
