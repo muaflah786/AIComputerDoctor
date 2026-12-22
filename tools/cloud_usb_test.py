@@ -216,7 +216,7 @@ def disk_test(out: Path) -> list[dict]:
 class VM:
     """QEMU virtual PC, driven through its monitor (keys and screenshots)."""
 
-    MODES = [["-accel", "whpx,kernel-irqchip=off"], ["-accel", "tcg,thread=multi", "-cpu", "max"]]      # fast, then slow but dependable
+    MODES = [["-accel", "tcg,thread=multi", "-cpu", "max"]]     # the faster whpx stays at the firmware logo when starting from USB
 
     def __init__(self, out: Path, name: str, stick=None, modes=None):
         self.out, self.name, self.n, self.port = out, name, 0, 4445
@@ -236,8 +236,9 @@ class VM:
         raise RuntimeError("the virtual PC never showed a picture")
 
     def _start(self, mode, stick):
+        extra = ["-no-reboot"] if stick else []        # a restart ends the visit from the stick
         q = Path(r"C:\Program Files\qemu")
-        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", "-no-shutdown", *mode,
+        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", "-no-shutdown", *extra, *mode,
                 "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}",
                 "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if stick else 1}",
                 "-nic", "none", "-monitor", f"tcp:127.0.0.1:{self.port},server,nowait"]
@@ -322,7 +323,7 @@ def boot_test(out: Path) -> list[dict]:
     for n, mode in enumerate(VM.MODES):
         vm = VM(out, f"1-usb-{n}", STICK, [mode])
         logo, _ = vm.shot("logo")
-        menu = vm.wait_changed("doctor-menu", logo, (600, 2700)[n])
+        menu = vm.wait_changed("doctor-menu", logo, 2400)
         if menu:
             break
         vm.stop()
@@ -331,7 +332,15 @@ def boot_test(out: Path) -> list[dict]:
     vm.type("3\n")                                 # fix everything
     plan = vm.wait_changed("fix-everything-plan", menu, 900) or menu
     vm.type("YES\n")
-    vm.wait_changed("fixed", plan, 900)
+    repairing = vm.wait_changed("repairing", plan, 300) or plan
+    vm.wait_changed("fixed", repairing, 1200)
+    time.sleep(240)                                # the new check afterwards takes a while on this slow virtual PC
+    done, _ = vm.shot("checked-again")
+    vm.type("11\n")                                # Restart the computer
+    asks = vm.wait_changed("restart-question", done, 300) or done
+    vm.type("YES\n")
+    vm.wait_changed("restarting", asks, 200)
+    time.sleep(20)
     vm.stop()
     diskpart(f"select vdisk file={VHD}", "attach vdisk")
     time.sleep(5)
