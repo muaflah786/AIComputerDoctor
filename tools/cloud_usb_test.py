@@ -216,22 +216,19 @@ def disk_test(out: Path) -> list[dict]:
 class VM:
     """QEMU virtual PC, driven through its monitor (keys and screenshots)."""
 
-    # slow but dependable; the fast mode (whpx) stopped the virtual PC in the middle on these machines
-    MODES = [["-accel", "tcg,thread=multi", "-cpu", "max"]]
-    mode = None                     # the first way of running that really showed a picture
+    MODES = [["-accel", "whpx,kernel-irqchip=off"], ["-accel", "tcg,thread=multi", "-cpu", "max"]]      # fast, then slow but dependable
 
-    def __init__(self, out: Path, name: str, stick=None):
+    def __init__(self, out: Path, name: str, stick=None, modes=None):
         self.out, self.name, self.n, self.port = out, name, 0, 4445
-        for mode in ([VM.mode] if VM.mode else VM.MODES):
+        for mode in modes or VM.MODES:
             self.port += 1
             try:
                 self._start(mode, stick)
-                time.sleep(60)
+                time.sleep(35)
                 px, _ = self.shot("start")
                 lit = sum(1 for p in px if p > 25)
                 print("virtual PC", name, mode, "lit points:", lit, flush=True)
                 if lit > 3:
-                    VM.mode = mode
                     return
             except (OSError, RuntimeError) as exc:
                 print("virtual PC", name, mode, "failed:", str(exc)[:200], flush=True)
@@ -240,7 +237,7 @@ class VM:
 
     def _start(self, mode, stick):
         q = Path(r"C:\Program Files\qemu")
-        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", *mode,
+        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", "-no-shutdown", *mode,
                 "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}",
                 "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if stick else 1}",
                 "-nic", "none", "-monitor", f"tcp:127.0.0.1:{self.port},server,nowait"]
@@ -299,7 +296,7 @@ class VM:
             time.sleep(5)
         self.shot(label)
         print(f"{label}: {'reached' if same >= 5 else 'NOT reached'} after {time.time() - start:.0f} s", flush=True)
-        return last
+        return last if same >= 5 else None
 
     def stop(self):
         try:
@@ -321,13 +318,18 @@ def boot_test(out: Path) -> list[dict]:
     detach()
     make_stick()
     vm = VM(out, "0-broken-pc")                    # Windows' own error screen
-    vm.shot("does-not-start")
     vm.stop()
-    vm = VM(out, "1-usb", STICK)
-    logo, _ = vm.shot("logo")
-    loading = vm.wait_changed("doctor-menu", logo, 2400)
+    for n, mode in enumerate(VM.MODES):
+        vm = VM(out, f"1-usb-{n}", STICK, [mode])
+        logo, _ = vm.shot("logo")
+        menu = vm.wait_changed("doctor-menu", logo, (600, 2700)[n])
+        if menu:
+            break
+        vm.stop()
+    else:
+        return [{"name": "A virtual PC starts from the USB stick and shows the doctor", "ok": False, "detail": "the menu did not appear"}]
     vm.type("3\n")                                 # fix everything
-    plan = vm.wait_changed("fix-everything-plan", loading, 900)
+    plan = vm.wait_changed("fix-everything-plan", menu, 900) or menu
     vm.type("YES\n")
     vm.wait_changed("fixed", plan, 900)
     vm.stop()
@@ -342,7 +344,7 @@ def boot_test(out: Path) -> list[dict]:
     got = "winload.efi" in listing
     rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got, "detail": " ".join(listing.split())[:300]})
     detach()
-    vm = VM(out, "2-own-disk")
+    vm = VM(out, "2-own-disk", modes=[mode])
     first, _ = vm.shot("first")
     vm.wait_changed("started-from-own-disk", first, 1200)
     _, rgb = vm.shot("final")
