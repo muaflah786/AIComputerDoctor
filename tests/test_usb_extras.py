@@ -38,8 +38,6 @@ class MoreTools(FakeTools):
             self.calls.append(args)
             return 0, ("    Conversion Status:    Fully Encrypted\n    Protection Status:    Protection On\n" if self.bitlocker
                        else "    Conversion Status:    Fully Decrypted\n    Protection Status:    Protection Off\n")
-        if tool == "powershell" and ("GptType" in args[-1] or "IsActive" in args[-1]):
-            return super().run(args, timeout)
         if tool == "powershell" and "ConvertTo-Json" in args[-1] or (tool == "powershell" and "Resize-Partition" in args[-1]):
             self.calls.append(args)
             return self.ps(args[-1])

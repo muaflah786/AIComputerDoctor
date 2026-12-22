@@ -31,7 +31,7 @@ class ExtrasMixin:
     """Methods added to RescueDoctor (see offline.py)."""
 
     # ------------------------------------------------------------------ helpers
-    def ps_json(self, script: str, timeout: int = 120):
+    def ps_json(self, script: str, timeout: int = 420):      # the first PowerShell start in Windows PE can take minutes
         """Run a PowerShell query (Windows PE has the storage cmdlets) and parse its JSON answer."""
         code, out = self.cmd.run(["powershell", "-NoProfile", "-Command",
                                   f"$ErrorActionPreference='Stop'; {script} | ConvertTo-Json -Depth 4 -Compress"], timeout)

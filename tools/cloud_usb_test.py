@@ -109,7 +109,7 @@ def disk_test(out: Path) -> list[dict]:
     def esp() -> str:
         return (d._start_partition() or "?")[0]
 
-    print("letters:", d.letters(), "start-up partition:", esp(), flush=True)
+    print("letters:", d.disks_api.letters(), "start-up partitions:", d.disks_api.start_partitions(True), "start-up partition:", esp(), flush=True)
 
     def bad():
         return [i for i in d.diagnose(win) if i.severity == "critical"]

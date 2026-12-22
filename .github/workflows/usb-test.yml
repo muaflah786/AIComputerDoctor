@@ -35,6 +35,19 @@ jobs:
           .\tools\make_recovery_usb.ps1 -Work C:\aicd_winpe
           Get-Item dist\*.iso | Format-List FullName, Length
           Test-Path C:\aicd_winpe\media\START-HERE.txt
+      - name: What the recovery system really contains
+        if: matrix.mode == 'disk'
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory C:\look | Out-Null
+          Dism /Mount-Image /ImageFile:C:\aicd_winpe\media\sources\boot.wim /Index:1 /MountDir:C:\look /ReadOnly | Out-Null
+          Dism /Image:C:\look /Get-Packages | Select-String 'Package Identity'
+          $missing = @('Windows\System32\WindowsPowerShell\v1.0\powershell.exe', 'Windows\System32\WindowsPowerShell\v1.0\Modules\Storage\Storage.psd1',
+            'Windows\System32\manage-bde.exe', 'Windows\System32\bcdboot.exe', 'Windows\System32\bcdedit.exe', 'Windows\System32\chkdsk.exe', 'Windows\System32\robocopy.exe',
+            'Windows\System32\Dism.exe', 'Windows\System32\sfc.exe', 'Windows\System32\reg.exe') | Where-Object { -not (Test-Path "C:\look\$_") }
+          Dism /Unmount-Image /MountDir:C:\look /Discard | Out-Null
+          if ($missing) { throw ('Missing in the recovery system: ' + ($missing -join ', ')) }
+          'PASS All tools the doctor needs are in the recovery system'
       - name: Install QEMU (virtual PC)
         if: matrix.mode == 'boot'
         shell: powershell

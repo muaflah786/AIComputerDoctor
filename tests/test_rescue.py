@@ -1,5 +1,5 @@
 """USB Recovery Doctor on a simulated broken Windows (temporary folders, Microsoft's tools faked)."""
-import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +20,6 @@ class FakeTools(offline.Commands):
         self.t = t
         self.calls = []
         self.locked = []
-        self.partitions = None          # what the disk tools list as start-up partitions
         self.chkdsk_errors = False
         self.bcd_entry = "C:"
         self.sfc_bad = False
@@ -39,8 +38,6 @@ class FakeTools(offline.Commands):
             if args[1] == "query":
                 return 0, "    ProductName    REG_SZ    Windows 10 Pro\n    CurrentBuild    REG_SZ    26100\n"
             return 0, ""
-        if tool == "powershell" and ("GptType" in args[-1] or "IsActive" in args[-1]):
-            return (1, "no disk tools") if self.partitions is None else (0, json.dumps(self.partitions))
         if tool == "powershell":
             return 0, "False"
         if tool == "mountvol":
@@ -273,38 +270,72 @@ class RescueTests(unittest.TestCase):
 
 
 
+class FakeDisks:
+    """Start-up partitions by firmware kind, and letters: {(disk, partition): letter}."""
+
+    def __init__(self, places, letters):
+        self.places, self.has, self.given, self.asked = places, dict(letters), [], []
+
+    def start_partitions(self, uefi):
+        self.asked.append(uefi)
+        return self.places
+
+    def letters(self):
+        return self.has
+
+    def give_letter(self, place, letter):
+        self.given.append((place, letter))
+        self.has[place] = letter
+        return True
+
+
 class StartPartitionTests(unittest.TestCase):
-    """Found on a real virtual disk: missing boot files, several disks, and boot files on the recovery stick itself."""
+    """Found on real disks and in the real recovery system: missing boot files, several disks, boot files on the stick itself."""
 
     def setUp(self):
         self.rig = Rig()
         self.addCleanup(self.rig.tmp.cleanup)
         self.d, self.t = self.rig.doctor, self.rig.tools
         self.d._roots = [self.rig.c]
-        self.has = {}
-        self.d.letters = lambda: self.has
+        self.win = str(self.rig.c)[0].upper()          # stands for the letter of the Windows partition
 
-    def part(self, disk, same, letter=""):
-        if letter:
-            self.has[(disk, 1)] = letter
-        return {"disk": disk, "part": 1, "same": same}
+    def disks(self, places, letters=()):
+        self.d.disks_api = FakeDisks(places, letters)
+        return self.d.disks_api
 
     def test_partition_without_a_letter_gets_one(self):
-        self.t.partitions = [self.part(0, True)]
+        api = self.disks([(0, 1)], {(0, 3): self.win})
         self.assertEqual(self.d._bcd_path(), (None, "S:"))
-        self.assertTrue(any("Add-PartitionAccessPath -DiskNumber 0 -PartitionNumber 1 -AccessPath 'S:\\'" in a[-1] for a in self.t.calls))
+        self.assertEqual(self.d._bcd_path(), (None, "S:"))
+        self.assertEqual(api.given, [((0, 1), "S")], "only once")
+        self.assertFalse(any(a[0] == "powershell" for a in self.t.calls), "Windows PE may have no disk commands for PowerShell")
 
     def test_the_disk_windows_is_on_wins(self):
-        self.t.partitions = [self.part(0, False, "T"), self.part(1, True, "V")]
+        api = self.disks([(0, 1), (1, 1)], {(1, 3): self.win, (0, 1): "T", (1, 1): "V"})
         self.assertEqual(self.d._bcd_path()[1], "V:")
-        self.assertFalse(any("Add-PartitionAccessPath" in a[-1] for a in self.t.calls))
-        self.assertTrue(any("BusType -ne 'USB'" in a[-1] for a in self.t.calls))
+        self.assertEqual(api.given, [])
 
     def test_never_guesses_between_other_disks(self):
-        self.t.partitions = [self.part(1, False, "T"), self.part(2, False, "V")]
+        self.disks([(1, 1), (2, 1)], {(0, 3): self.win, (1, 1): "T", (2, 1): "V"})
         self.assertEqual(self.d._bcd_path(), (None, None))
-        self.t.partitions = [self.part(1, False, "T")]
+        self.disks([(1, 1)], {(0, 3): self.win, (1, 1): "T"})
         self.assertEqual(self.d._bcd_path()[1], "T:")
+
+    def test_disk_layout_is_read_correctly(self):
+        from aicd.rescue.disks import EFI_SYSTEM, parse_layout
+
+        def entry(number, kind=b"", active=0):
+            e = bytearray(144)
+            struct.pack_into("<I", e, 24, number)
+            e[32:32 + len(kind)] = kind
+            e[33] = active if len(kind) < 2 else e[33]
+            return bytes(e)
+        head = lambda style, count: struct.pack("<II", style, count) + bytes(40)       # noqa: E731
+        gpt = head(1, 3) + entry(1, EFI_SYSTEM.bytes_le) + entry(2, bytes(16)) + entry(3, b"\x11" * 16)
+        self.assertEqual(parse_layout(gpt), [(1, True, False), (2, False, False), (3, False, False)])
+        mbr = head(0, 4) + entry(1, b"\x07", 1) + entry(2, b"\x07") + entry(0) + entry(0)
+        self.assertEqual(parse_layout(mbr), [(1, False, True), (2, False, False)])
+        self.assertEqual(parse_layout(b""), [])
 
     def test_recovery_stick_is_not_the_computer(self):
         stick = self.rig.ext
@@ -322,11 +353,11 @@ class StartPartitionTests(unittest.TestCase):
         self.assertFalse(any("/export" in a for a in self.t.calls), "bcdedit cannot export another computer's configuration")
         self.assertEqual(self.d.save_bcd(self.rig.c / "missing"), "")
 
-    def test_old_computers_use_the_active_partition(self):
+    def test_old_computers_ask_for_the_active_partition(self):
         self.d._firmware = "bios"
-        self.t.partitions = [self.part(0, True)]
+        api = self.disks([(0, 1)])
         self.assertEqual(self.d._bcd_path()[1], "S:")
-        self.assertTrue(any("$_.IsActive" in a[-1] for a in self.t.calls))
+        self.assertEqual(api.asked, [False])
 
 
 class BuilderScriptTests(unittest.TestCase):
