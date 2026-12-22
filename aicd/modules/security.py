@@ -20,7 +20,7 @@ try {
 } catch { }
 if ($s) {
     @{ products = $av; available = $true; service = [bool]$s.AMServiceEnabled; antivirus = [bool]$s.AntivirusEnabled; realtime = [bool]$s.RealTimeProtectionEnabled;
-       sig_age = [int]$s.AntivirusSignatureAge; quick_age = [int]$s.QuickScanAge; full_age = [double]$s.FullScanAge; tamper = [bool]$s.IsTamperProtected; mode = [string]$s.AMRunningMode; threats = $threats }
+       sig_age = [double]$s.AntivirusSignatureAge; quick_age = [double]$s.QuickScanAge; full_age = [double]$s.FullScanAge; tamper = [bool]$s.IsTamperProtected; mode = [string]$s.AMRunningMode; threats = $threats }
 } else { @{ products = $av; available = $false; error = $err; threats = $threats } }
 """
 
@@ -125,7 +125,8 @@ def _analyze_defender(data, ctx):
             title="The whole computer has not been scanned for viruses recently",
             detail=("No full scan has ever been run." if full_age > 3650 else
                     f"The last full scan was {int(full_age)} day(s) ago.")
-                   + f" The last quick scan was {int(num(data.get('quick_age'), 999))} day(s) ago.",
+                   + (" No quick scan has ever been run." if num(data.get("quick_age"), 1e9) > 3650 else
+                      f" The last quick scan was {int(num(data.get('quick_age')))} day(s) ago."),
             repairs=["security.full_scan", "security.offline_scan"], params={"_key": "scan"}, symptoms=["virus_suspected"]))
     return out
 
@@ -235,7 +236,7 @@ REPAIRS = [
            risk=RISK_SAFE, admin=True, verify_checks=("security.defender",)),
     Repair("security.update_signatures", "Update virus definitions",
            "Downloads the latest Microsoft Defender definitions (needs an internet connection).", CATEGORY,
-           "Update-MpSignature -ErrorAction Stop\n@{ age = [int](Get-MpComputerStatus).AntivirusSignatureAge }",
+           "Update-MpSignature -ErrorAction Stop\n@{ age = [double](Get-MpComputerStatus).AntivirusSignatureAge }",
            risk=RISK_SAFE, admin=True, timeout=600, verify_checks=("security.defender",)),
     Repair("security.quick_scan", "Run a Microsoft Defender quick scan",
            "Scans the places malware usually hides. Takes about 5–15 minutes; you can keep working.", CATEGORY,

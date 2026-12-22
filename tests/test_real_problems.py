@@ -277,5 +277,24 @@ function Add-PartitionAccessPath { $global:touched = $true }
         self.assertIn("services", r.data)
 
 
+class FoundOnRealWindowsTests(unittest.TestCase):
+    """Faults that only a real Windows showed (GitHub-hosted machine, 1.18.0)."""
+
+    def test_unused_enrollment_entries_do_not_mean_a_company_computer(self):
+        self.assertIn("$e.UPN", CHECKS["browser.policies"].script)
+        self.assertIn("EnrollmentState -eq 1", CHECKS["browser.policies"].script)
+
+    def test_never_scanned_value_fits(self):
+        from aicd.monitor.health import SNAPSHOT_SCRIPT
+        for script in (CHECKS["security.defender"].script, SNAPSHOT_SCRIPT):
+            self.assertNotRegex(script, r"\[int\]\$\w+\.(AntivirusSignatureAge|QuickScanAge)")
+        fs = run("security.defender", {**healthy_state()["security.defender"], "quick_age": 4294967295, "full_age": 4294967295}, {"virus_suspected"})
+        self.assertFalse(any("4294967295" in f.detail for f in fs))
+
+    def test_explorer_is_stopped_before_the_value_is_written(self):
+        for script in (REPAIRS["desktop.show_icons"].script, REPAIRS["desktop.show_icons"].rollback_script):
+            self.assertLess(script.index("Stop-Process"), script.index("Set-ItemProperty"))
+
+
 if __name__ == "__main__":
     unittest.main()

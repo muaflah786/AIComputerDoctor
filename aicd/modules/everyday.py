@@ -439,15 +439,24 @@ def _reg(path: str, name: str, value, kind: str = "DWord") -> tuple[str, str, st
     return backup, change, undo
 
 
-def _reg_repair(rid, title, text, cat, path, name, value, kind="DWord", after="", **kw):
+def _reg_repair(rid, title, text, cat, path, name, value, kind="DWord", explorer=False, **kw):
     backup, change, undo = _reg(path, name, value, kind)
-    return Repair(rid, title, text, cat, change.replace("\n@{ value", f"\n{after}\n@{{ value") if after else change,
-                  backup_script=backup, rollback_script=undo + (f"\n{after}" if after else ""), **kw)
+    if explorer:
+        # A running Explorer writes its own copy of these values back. So: stop it, change the value, start it,
+        # wait until it has settled, and write it once more in case Explorer put the old value back.
+        change, undo = _with_explorer(change), _with_explorer(undo)
+    return Repair(rid, title, text, cat, change, backup_script=backup, rollback_script=undo, **kw)
+
+
+def _with_explorer(script: str) -> str:
+    body, result = script.rsplit("\n", 1)
+    return ("Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 300\n"
+            + body + "\nStart-Sleep -Seconds 3\n"
+            "if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process \"$env:SystemRoot\\explorer.exe\" }\n"
+            "Start-Sleep -Seconds 5\n" + body + "\n" + result)
 
 
 _ADV = r"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
-_RESTART_EXPLORER = ("Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 3\n"
-                     "if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process \"$env:SystemRoot\\explorer.exe\" }")
 _SLEEP, _IDLE, _RTC = "238c9fa8-0aad-41ed-83f4-97be242c8f20", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da", "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d"
 
 
@@ -501,7 +510,7 @@ $p2 = Get-Partition -DiskNumber ([int]$P.disk) -PartitionNumber ([int]$P.partiti
     _reg_repair("usb.enable_storage", "Switch USB drives on again", "Restores the normal start setting of Windows' USB storage driver. Plug the drive in again afterwards.", EXTERNAL,
                 r"HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR", "Start", 3, risk=RISK_MODERATE, admin=True),
     _reg_repair("desktop.show_icons", "Show the desktop icons", "Turns 'Show desktop icons' on and restarts the desktop. Open File Explorer windows close.", DESKTOP, _ADV, "HideIcons", 0,
-                after=_RESTART_EXPLORER, risk=RISK_MODERATE),
+                explorer=True, risk=RISK_MODERATE),
     _reg_repair("desktop.show_thumbnails", "Show picture previews", "Lets File Explorer show small pictures again.", DESKTOP, _ADV, "IconsOnly", 0, risk=RISK_SAFE),
     _reg_repair("desktop.smooth_text", "Turn on smooth text", "Turns on ClearType. Sign out and in again to see it everywhere.", DESKTOP, r"HKCU:\Control Panel\Desktop", "FontSmoothing", 2, "String", risk=RISK_SAFE),
     Repair("desktop.rebuild_icon_cache", "Rebuild File Explorer's icon cache", "Deletes only the stored icon and preview pictures, which Windows makes again. Open File Explorer windows close; programs stay open.",

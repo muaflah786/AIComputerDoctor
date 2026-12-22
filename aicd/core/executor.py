@@ -158,6 +158,10 @@ class PowerShellRunner:
         kwargs: dict[str, Any] = {}
         if IS_WINDOWS:
             kwargs["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+            if os.path.basename(str(args[0])).lower() == "powershell.exe":
+                # Started from PowerShell 7, its module folders are inherited and Windows PowerShell then loads
+                # modules that do not fit it. Without the variable it uses its own folders.
+                kwargs["env"] = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
         try:
             proc = subprocess.run(args, capture_output=True, timeout=timeout, **kwargs)
         except subprocess.TimeoutExpired:

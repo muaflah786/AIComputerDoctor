@@ -45,9 +45,11 @@ for ($i = 0; $i -lt 3 -and -not $res.https; $i++) {
     if ($i -gt 0) { Start-Sleep -Seconds 4 }
     try { $a = [System.Net.Dns]::GetHostAddresses('www.microsoft.com'); $res.dns = ($a.Count -gt 0) }
     catch { $res.dns = $false; $res.detail = 'Name lookup failed: ' + $_.Exception.Message; continue }
+    foreach ($page in 'https://www.microsoft.com/', 'https://learn.microsoft.com/en-us/') {   # one site may refuse some networks
+    if ($res.https) { break }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $q = [Net.HttpWebRequest]::Create('https://www.microsoft.com/')
+        $q = [Net.HttpWebRequest]::Create($page)
         $q.Method = 'HEAD'; $q.Timeout = 8000; $q.AllowAutoRedirect = $true
         $r = $q.GetResponse(); $res.status = [int]$r.StatusCode; $r.Close()
         $res.https = ($res.status -ge 200 -and $res.status -lt 400)
@@ -56,7 +58,9 @@ for ($i = 0; $i -lt 3 -and -not $res.https; $i++) {
         if ($_.Exception.Response) { $res.status = [int]$_.Exception.Response.StatusCode; $res.detail = "The web page answered with error $($res.status) (a proxy, filter or sign-in page may be in the way)." }
         else { $res.detail = 'Secure web request failed: ' + $_.Exception.Message }
     } catch { $res.detail = 'Secure web request failed: ' + $_.Exception.Message }
+    }
 }
+if ($res.https) { $res.detail = '' }
 $res
 """
 

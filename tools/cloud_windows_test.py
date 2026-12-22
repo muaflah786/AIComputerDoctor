@@ -137,8 +137,10 @@ def run_repairs(out: Path) -> dict:
         runner.run(rep.rollback_script, {}, timeout=120, backup=saved.data)
         st["undone"] = mid == good and value(truth) == bad
         runner.run(rep.script, {}, timeout=120)
+        time.sleep(6 if rid.startswith("desktop.") else 0)          # Explorer may write old values back a little later
+        st["stays_fixed"] = value(truth) == good
         honest = st["said"] in ("resolved", "unverified", "reboot_required")
-        row["result"] = "passed" if st["found"] and st["really_fixed"] and st["undone"] and honest else "FAILED"
+        row["result"] = "passed" if st["found"] and st["really_fixed"] and st["undone"] and st["stays_fixed"] and honest else "FAILED"
         row["detail"] = f"after repair {value(truth)}; {p.summary if p else 'found instead: ' + ', '.join(f.id for f in s.findings)}"[:300]
         rows.append(row)
     for sc in SCENARIOS:

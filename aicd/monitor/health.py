@@ -27,7 +27,7 @@ $svc = @(Get-CimInstance Win32_Service -Filter "StartMode='Auto' AND State<>'Run
     Where-Object { @('Audiosrv','AudioEndpointBuilder','Dhcp','Dnscache','EventLog','Winmgmt','RpcSs','Schedule','ProfSvc','Themes','LanmanWorkstation','CryptSvc','BFE','mpssvc','Power','WlanSvc') -contains $_.Name } |
     ForEach-Object { [string]$_.DisplayName })
 $def = $null
-try { $m = Get-MpComputerStatus -ErrorAction Stop; $def = @{ realtime = [bool]$m.RealTimeProtectionEnabled; sig_age = [int]$m.AntivirusSignatureAge } } catch { }
+try { $m = Get-MpComputerStatus -ErrorAction Stop; $def = @{ realtime = [bool]$m.RealTimeProtectionEnabled; sig_age = [double]$m.AntivirusSignatureAge } } catch { }
 $boot = $null
 try { $boot = [int](Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 } -MaxEvents 1 -ErrorAction Stop).Properties[5].Value } catch { }
 @{ computer = $cs.Model; maker = $cs.Manufacturer; os = $os.Caption; build = $os.BuildNumber; version = $os.Version;

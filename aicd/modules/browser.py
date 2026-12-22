@@ -35,7 +35,7 @@ foreach ($hive in @('HKLM', 'HKCU')) {
     }
 }
 $cs = Get-CimInstance Win32_ComputerSystem
-$mdm = @(Get-ChildItem -Path 'HKLM:\SOFTWARE\Microsoft\Enrollments' -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty -LiteralPath $_.PSPath -Name ProviderID -ErrorAction SilentlyContinue).ProviderID }).Count
+$mdm = @(Get-ChildItem -Path 'HKLM:\SOFTWARE\Microsoft\Enrollments' -ErrorAction SilentlyContinue | Where-Object { $e = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue; $e.ProviderID -and $e.UPN -and $e.EnrollmentState -eq 1 }).Count
 @{ policies = $found; domain = [bool]$cs.PartOfDomain; mdm = $mdm }
 """
 
