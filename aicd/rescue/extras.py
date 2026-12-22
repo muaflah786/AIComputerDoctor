@@ -283,9 +283,8 @@ class ExtrasMixin:
         need = (media / "sources" / "boot.wim").stat().st_size + self.folder_size(prog) + 200 * 1024 ** 2
         if shutil.disk_usage(str(win.root)).free < need:
             return RepairResult("boot_entry", "failed", f"Not enough free space on {win.letter} ({need / GB:.1f} GB needed).")
-        backup = self.backup_dir("bcd") / "BCD.backup"
-        self.cmd.run(["bcdedit", "/store", str(bcd), "/export", str(backup)], 60)
-        if not backup.exists():
+        backup = self.save_bcd(bcd)
+        if not backup:
             return RepairResult("boot_entry", "failed", "The start-up configuration could not be saved first, so nothing was changed.")
         dest = win.root / ENTRY_DIR
         progress(f"Copying the recovery system to {dest} (about {need / GB:.1f} GB)…")
@@ -339,8 +338,9 @@ class ExtrasMixin:
         if not entry:
             return RepairResult("boot_entry_remove", "skipped", "The doctor is not in the start-up menu.")
         bcd, _ = self._bcd_path()
-        backup = self.backup_dir("bcd") / "BCD.backup"
-        self.cmd.run(["bcdedit", "/store", str(bcd), "/export", str(backup)], 60)
+        backup = self.save_bcd(bcd)
+        if not backup:
+            return RepairResult("boot_entry_remove", "failed", "The start-up configuration could not be saved first, so nothing was changed.")
         self._remove_entry(bcd, entry)
         for opts in self._doctor_entries()["options"]:
             self.cmd.run(["bcdedit", "/store", str(bcd), "/delete", opts], 60)

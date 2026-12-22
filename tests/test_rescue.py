@@ -315,6 +315,13 @@ class StartPartitionTests(unittest.TestCase):
         self.d._roots = [self.rig.c, stick]
         self.assertEqual(self.d._bcd_path(), (None, None))
 
+    def test_old_configuration_is_really_saved_or_the_doctor_says_so(self):
+        bcd = self.rig.esp / "EFI" / "Microsoft" / "Boot" / "BCD"
+        saved = self.d.save_bcd(bcd)
+        self.assertEqual(Path(saved).read_bytes(), bcd.read_bytes())
+        self.assertFalse(any("/export" in a for a in self.t.calls), "bcdedit cannot export another computer's configuration")
+        self.assertEqual(self.d.save_bcd(self.rig.c / "missing"), "")
+
     def test_old_computers_use_the_active_partition(self):
         self.d._firmware = "bios"
         self.t.partitions = [self.part(0, True)]

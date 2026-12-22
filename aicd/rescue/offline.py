@@ -509,12 +509,9 @@ class RescueDoctor(ExtrasMixin):
         if not system:
             return RepairResult("rebuild_boot", "failed", "The start-up partition could not be found, so the boot files "
                                                           "cannot be written. The disk layout may be damaged.")
-        backup = ""
         bcd, _ = self._bcd_path()
-        if bcd is not None:
-            dest = self.backup_dir("bcd") / "BCD.backup"
-            self.cmd.run(["bcdedit", "/store", str(bcd), "/export", str(dest)], 60)
-            backup = str(dest) if dest.exists() else ""
+        backup = self.save_bcd(bcd) if bcd is not None else ""
+        note = " The old start-up configuration could not be read, so there is no saved copy of it." if bcd is not None and not backup else ""
         fw = "UEFI" if self.firmware() == "uefi" else "BIOS"
         code, out = self.cmd.run(["bcdboot", str(win.windir), "/s", system, "/f", fw], 300)
         if code != 0:
@@ -522,7 +519,19 @@ class RescueDoctor(ExtrasMixin):
         if self._still(win, self._boot, ("boot_missing", "boot_damaged", "boot_no_entry")):
             return RepairResult("rebuild_boot", "not_fixed", "The boot files were written, but the check still finds a problem.", backup)
         return RepairResult("rebuild_boot", "fixed", "The boot files were rebuilt and now point to this Windows. "
-                                                     "Restart without the USB stick to confirm.", backup)
+                                                     "Restart without the USB stick to confirm." + note, backup)
+
+    def save_bcd(self, bcd: Path) -> str:
+        """Copy the start-up configuration to the USB stick and compare it. '' if that failed.
+        (bcdedit /export works only for the running computer's own configuration.)"""
+        dest = self.backup_dir("bcd") / "BCD.backup"
+        try:
+            data = bcd.read_bytes()
+            dest.write_bytes(data)
+            return str(dest) if data and dest.read_bytes() == data else ""
+        except OSError as exc:
+            self.note(f"The start-up configuration could not be saved: {exc}")
+            return ""
 
     def _fix_revert_pending(self, issue: Issue, win: WindowsInstall) -> RepairResult:
         src = win.windir / "WinSxS" / "pending.xml"

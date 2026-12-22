@@ -121,6 +121,8 @@ def disk_test(out: Path) -> list[dict]:
             return False, f"found {ids}"
         d.attempts.clear()
         r = d.repair(next(i for i in found if i.id == expect), win, lambda t: True)
+        if expect != "boot_missing" and not (r.backup and Path(r.backup).stat().st_size):
+            return False, "the old configuration was not saved"
         left = [i.id for i in bad()]
         letters = [c for c in "RSTUVQ" if Path(f"{c}:\\").exists()]
         listing = sh(["bcdedit", "/store", str(bcd(esp())), "/enum", "osloader"], check=False)
@@ -214,7 +216,8 @@ def disk_test(out: Path) -> list[dict]:
 class VM:
     """QEMU virtual PC, driven through its monitor (keys and screenshots)."""
 
-    MODES = [["-accel", "whpx,kernel-irqchip=off"], ["-accel", "whpx,kernel-irqchip=off", "-cpu", "Westmere"], ["-accel", "tcg,thread=multi", "-cpu", "max"]]
+    # slow but dependable; the fast mode (whpx) stopped the virtual PC in the middle on these machines
+    MODES = [["-accel", "tcg,thread=multi", "-cpu", "max"]]
     mode = None                     # the first way of running that really showed a picture
 
     def __init__(self, out: Path, name: str, stick=None):
@@ -223,7 +226,7 @@ class VM:
             self.port += 1
             try:
                 self._start(mode, stick)
-                time.sleep(25)
+                time.sleep(60)
                 px, _ = self.shot("start")
                 lit = sum(1 for p in px if p > 25)
                 print("virtual PC", name, mode, "lit points:", lit, flush=True)
@@ -301,7 +304,7 @@ class VM:
     def stop(self):
         try:
             self.cmd("quit")
-        except OSError:
+        except (OSError, RuntimeError):
             pass
         try:
             self.p.wait(30)
