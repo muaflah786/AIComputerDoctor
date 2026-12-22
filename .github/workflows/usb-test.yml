@@ -9,8 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: usb-${{ github.ref }}
-  cancel-in-progress: false      # these runs are long: a new one waits for the current one
+  group: usb-${{ github.sha }}
 jobs:
   usb:
     strategy:
