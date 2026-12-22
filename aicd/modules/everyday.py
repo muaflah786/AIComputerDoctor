@@ -439,21 +439,53 @@ def _reg(path: str, name: str, value, kind: str = "DWord") -> tuple[str, str, st
     return backup, change, undo
 
 
-def _reg_repair(rid, title, text, cat, path, name, value, kind="DWord", explorer=False, **kw):
+def _reg_repair(rid, title, text, cat, path, name, value, kind="DWord", **kw):
     backup, change, undo = _reg(path, name, value, kind)
-    if explorer:
-        # A running Explorer writes its own copy of these values back. So: stop it, change the value, start it,
-        # wait until it has settled, and write it once more in case Explorer put the old value back.
-        change, undo = _with_explorer(change), _with_explorer(undo)
     return Repair(rid, title, text, cat, change, backup_script=backup, rollback_script=undo, **kw)
 
 
-def _with_explorer(script: str) -> str:
-    body, result = script.rsplit("\n", 1)
-    return ("Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 300\n"
-            + body + "\nStart-Sleep -Seconds 3\n"
-            "if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process \"$env:SystemRoot\\explorer.exe\" }\n"
-            "Start-Sleep -Seconds 5\n" + body + "\n" + result)
+# "Show desktop icons" the way the desktop's own right-click menu does it. Explorer keeps this setting in memory and
+# writes it back, so changing only the registry value does not last (found on a real Windows machine).
+_DESKTOP_ICONS = r"""
+if (-not ('AicdDesktop' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class AicdDesktop {
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
+    static IntPtr View() {
+        foreach (string cls in new string[] { "Progman", "WorkerW" }) {
+            IntPtr top = IntPtr.Zero;
+            while ((top = FindWindowEx(IntPtr.Zero, top, cls, null)) != IntPtr.Zero) {
+                IntPtr v = FindWindowEx(top, IntPtr.Zero, "SHELLDLL_DefView", null);
+                if (v != IntPtr.Zero) return v;
+            }
+        }
+        return IntPtr.Zero;
+    }
+    // 1 = icons shown, 0 = hidden, -1 = no desktop found
+    public static int Shown() {
+        IntPtr v = View(); if (v == IntPtr.Zero) return -1;
+        IntPtr list = FindWindowEx(v, IntPtr.Zero, "SysListView32", null);
+        return list != IntPtr.Zero && IsWindowVisible(list) ? 1 : 0;
+    }
+    public static void Toggle() { IntPtr r; SendMessageTimeout(View(), 0x0111, (IntPtr)0x7402, IntPtr.Zero, 2, 5000, out r); }
+}
+'@
+}
+function Set-AicdDesktopIcons([int]$show) {
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+    $now = [AicdDesktop]::Shown()
+    if ($now -ge 0 -and $now -ne $show) { [AicdDesktop]::Toggle(); Start-Sleep -Seconds 1 }
+    if ((Get-ItemProperty -Path $key -Name HideIcons -ErrorAction SilentlyContinue).HideIcons -ne (1 - $show)) {
+        Set-ItemProperty -Path $key -Name HideIcons -Value (1 - $show) -Type DWord -ErrorAction Stop
+    }
+    $now = [AicdDesktop]::Shown()
+    if ($now -ge 0 -and $now -ne $show) { throw 'The desktop did not accept the change.' }
+    @{ shown = $now; hide_icons = [int](Get-ItemProperty -Path $key -Name HideIcons).HideIcons }
+}
+"""
 
 
 _ADV = r"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
@@ -509,8 +541,8 @@ $p2 = Get-Partition -DiskNumber ([int]$P.disk) -PartitionNumber ([int]$P.partiti
                 r"HKLM:\SYSTEM\CurrentControlSet\Control\StorageDevicePolicies", "WriteProtect", 0, risk=RISK_MODERATE, admin=True),
     _reg_repair("usb.enable_storage", "Switch USB drives on again", "Restores the normal start setting of Windows' USB storage driver. Plug the drive in again afterwards.", EXTERNAL,
                 r"HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR", "Start", 3, risk=RISK_MODERATE, admin=True),
-    _reg_repair("desktop.show_icons", "Show the desktop icons", "Turns 'Show desktop icons' on and restarts the desktop. Open File Explorer windows close.", DESKTOP, _ADV, "HideIcons", 0,
-                explorer=True, risk=RISK_MODERATE),
+    Repair("desktop.show_icons", "Show the desktop icons", "Turns 'Show desktop icons' on, like the right-click menu of the desktop. Nothing is closed.", DESKTOP,
+           _DESKTOP_ICONS + "Set-AicdDesktopIcons 1", risk=RISK_SAFE, backup_script="@{ hidden = $true }", rollback_script=_DESKTOP_ICONS + "Set-AicdDesktopIcons 0"),
     _reg_repair("desktop.show_thumbnails", "Show picture previews", "Lets File Explorer show small pictures again.", DESKTOP, _ADV, "IconsOnly", 0, risk=RISK_SAFE),
     _reg_repair("desktop.smooth_text", "Turn on smooth text", "Turns on ClearType. Sign out and in again to see it everywhere.", DESKTOP, r"HKCU:\Control Panel\Desktop", "FontSmoothing", 2, "String", risk=RISK_SAFE),
     Repair("desktop.rebuild_icon_cache", "Rebuild File Explorer's icon cache", "Deletes only the stored icon and preview pictures, which Windows makes again. Open File Explorer windows close; programs stay open.",

@@ -22,6 +22,7 @@ from aicd.core.history import History  # noqa: E402
 from aicd.core.models import CheckContext  # noqa: E402
 from aicd.engine.engine import NET_ALLOW, NETWORK_TEST_QUESTION, Engine, SilentUI  # noqa: E402
 from aicd.modules import CHECKS, REPAIRS  # noqa: E402
+from aicd.modules.everyday import _DESKTOP_ICONS  # noqa: E402
 from aicd.sandbox import SCENARIOS  # noqa: E402
 
 
@@ -59,12 +60,15 @@ DVR = r"HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR"
 BAR = r"HKCU:\Software\Microsoft\GameBar"
 DESK = r"HKCU:\Control Panel\Desktop"
 IDLE, RTC = "29f6c1db-86da-48c5-9fdb-f2b67b1f44da", "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d"
+# hide the icons as a person does (desktop menu); then read the setting AND whether the icons are really visible
+HIDE = REPAIRS["desktop.show_icons"].rollback_script
+SEEN = _DESKTOP_ICONS + ("@{ value = 'hidden=' + [string](Get-ItemProperty -Path '" + ADV + "' -Name HideIcons).HideIcons + ' visible=' + [AicdDesktop]::Shown() }")
 # complaint, finding, repair, break script, independent reading, broken value, repaired value
 SETTINGS = [
     ("computer does not shut down properly", "power.fast_startup", "power.disable_fast_startup", reg(PWR, "HiberbootEnabled", 1), read(PWR, "HiberbootEnabled"), "1", "0"),
     ("laptop does not go to sleep", "power.never_sleeps", "power.set_sleep", set_power(IDLE, 0), power(IDLE), "0", "1800"),
     ("computer wakes up by itself", "power.wake_timers", "power.disable_wake_timers", set_power(RTC, 1), power(RTC), "1", "0"),
-    ("desktop icons disappeared", "desktop.icons_hidden", "desktop.show_icons", reg(ADV, "HideIcons", 1), read(ADV, "HideIcons"), "1", "0"),
+    ("desktop icons disappeared", "desktop.icons_hidden", "desktop.show_icons", HIDE, SEEN, "hidden=1 visible=0", "hidden=0 visible=1"),
     ("no thumbnails in my picture folder", "desktop.no_thumbnails", "desktop.show_thumbnails", reg(ADV, "IconsOnly", 1), read(ADV, "IconsOnly"), "1", "0"),
     ("blurry text", "desktop.font_smoothing", "desktop.smooth_text", reg(DESK, "FontSmoothing", 0, "String"), read(DESK, "FontSmoothing"), "0", "2"),
     ("usb drive is write protected", "usb.policy_readonly", "usb.allow_write", reg(STOR, "WriteProtect", 1), read(STOR, "WriteProtect"), "1", "0"),
@@ -114,7 +118,8 @@ def run_repairs(out: Path) -> dict:
     def value(script):
         r = runner.run(script, timeout=60)
         return str((r.data or {}).get("value")) if r.ok else f"error: {r.error}"
-    for complaint, fid, rid, brk, truth, bad, good in SETTINGS:
+    part = os.environ.get("AICD_PART", "")          # two machines share the work
+    for complaint, fid, rid, brk, truth, bad, good in {"1": SETTINGS[:5], "2": SETTINGS[5:]}.get(part, SETTINGS):
         row = {"name": rid, "steps": {}}
         st = row["steps"]
         b = runner.run(brk, timeout=60)
@@ -143,7 +148,7 @@ def run_repairs(out: Path) -> dict:
         row["result"] = "passed" if st["found"] and st["really_fixed"] and st["undone"] and st["stays_fixed"] and honest else "FAILED"
         row["detail"] = f"after repair {value(truth)}; {p.summary if p else 'found instead: ' + ', '.join(f.id for f in s.findings)}"[:300]
         rows.append(row)
-    for sc in SCENARIOS:
+    for sc in {"1": SCENARIOS[:2], "2": SCENARIOS[2:]}.get(part, SCENARIOS):
         b = runner.run(sc.break_script, timeout=60)
         row = {"name": sc.name, "steps": {"broken": b.ok}}
         if b.ok:

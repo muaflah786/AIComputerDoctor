@@ -291,9 +291,11 @@ class FoundOnRealWindowsTests(unittest.TestCase):
         fs = run("security.defender", {**healthy_state()["security.defender"], "quick_age": 4294967295, "full_age": 4294967295}, {"virus_suspected"})
         self.assertFalse(any("4294967295" in f.detail for f in fs))
 
-    def test_explorer_is_stopped_before_the_value_is_written(self):
-        for script in (REPAIRS["desktop.show_icons"].script, REPAIRS["desktop.show_icons"].rollback_script):
-            self.assertLess(script.index("Stop-Process"), script.index("Set-ItemProperty"))
+    def test_desktop_icons_change_through_the_desktop_itself(self):
+        r = REPAIRS["desktop.show_icons"]
+        self.assertIn("0x7402", r.script)
+        self.assertNotIn("Stop-Process", r.script, "no Explorer restart needed")
+        self.assertTrue(r.rollback_script.endswith("Set-AicdDesktopIcons 0"))
 
 
 if __name__ == "__main__":
