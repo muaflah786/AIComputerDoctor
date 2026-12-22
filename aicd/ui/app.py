@@ -268,7 +268,7 @@ class App:
         except tk.TclError:         # picture missing or unreadable: the name alone is enough
             pass
         tk.Label(brand, text="AI Computer\nDoctor", fg="white", bg=T.SIDEBAR, font=T.f(13, "bold"),
-                 justify="left").pack(side="left", padx=8)
+                 justify="left").pack(side="left", padx=(8, 0))
         self.nav_buttons: dict[str, tk.Label] = {}
         for key, label in (("home", "🏠  Home"), ("diagnose", "🩺  Diagnose a Problem"), ("health", "📊  Computer Health"),
                            ("hardware", "🔧  Hardware Doctor"), ("reports", "📄  Reports"),
@@ -908,7 +908,7 @@ class App:
         self.pages["home"] = page
         ttk.Label(page, text="What can I help with?", style="H1.TLabel").pack(anchor="w")
         ttk.Label(page, text="Describe a problem in your own words, or let one of the doctors examine an area. "
-                             "Only the checks for that area run - nothing else is scanned. Changes are always asked first.",
+                             "Only the checks for that area run - nothing else is scanned. Important changes are always asked first.",
                   style="Muted.TLabel", wraplength=780, justify="left").pack(anchor="w", pady=(4, 12))
         top = ttk.Frame(page)
         top.pack(fill="x", pady=(0, 14))

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.svg" alt="AI Computer Doctor" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="AI Computer Doctor. Say what is wrong. It finds it, fixes it and proves it." width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/muaflah786/AIComputerDoctor/releases/latest"><img src="https://img.shields.io/github/v/release/muaflah786/AIComputerDoctor?label=download&color=2563eb" alt="Latest release"></a>
@@ -13,7 +13,7 @@ When Windows does not start at all, the same tool runs from a **recovery USB sti
 
 <p align="center"><a href="https://github.com/muaflah786/AIComputerDoctor/releases/latest"><b>⬇ Download for Windows 10 and 11</b></a> &nbsp;·&nbsp; <a href="docs/USER_GUIDE.md">User guide</a> &nbsp;·&nbsp; <a href="docs/CATALOGUE.md">Everything it can check and repair</a></p>
 
-![The doctor fixed a computer without sound and tested the result](docs/screenshots/3_results.png)
+<p align="center"><img src="docs/images/how-it-works.png" alt="Describe it, it finds the cause, it repairs, it proves it" width="100%"></p>
 
 ## Why it is different
 
@@ -43,6 +43,8 @@ When Windows does not start at all, the same tool runs from a **recovery USB sti
 The list comes from [real complaints since 2015](docs/REAL_PROBLEMS.md).
 
 ## When Windows does not start
+
+<p align="center"><img src="docs/images/recovery-usb.png" alt="The recovery USB stick repairs the boot files of a PC that does not start" width="100%"></p>
 
 Make a recovery USB stick once, on a working PC. On the broken PC, start from the stick: the doctor opens by itself in a simple
 text menu that needs only the keyboard.
@@ -84,6 +86,15 @@ Windows may show "Windows protected your PC", because the program is not code-si
 | Windows 10 | Supported |
 | Windows 7 SP1 | **Experimental**, separate download. Needs Microsoft's free [Windows Management Framework 5.1](https://learn.microsoft.com/powershell/scripting/windows-powershell/install/installing-windows-powershell). Checks that need newer Windows are skipped. Never tested on a real Windows 7 |
 | Linux | Early support: network, disk and sound |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Home: pick an area or describe a problem](docs/screenshots/1_home.png) | ![Result: fixed and tested](docs/screenshots/3_results.png) |
+| ![Computer health](docs/screenshots/4_health.png) | ![History and undo](docs/screenshots/5_history.png) |
+
+The pictures show the app with a simulated computer.
 
 ## Safety
 

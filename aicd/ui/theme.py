@@ -1,6 +1,7 @@
 """Colours, fonts and ttk styles."""
 from __future__ import annotations
 
+import os
 import sys
 import tkinter as tk
 from tkinter import ttk
@@ -26,7 +27,7 @@ OUTCOME_COLOURS = {
 }
 SEVERITY_COLOURS = {"critical": BAD, "warning": WARN, "info": INFO}
 
-FONT = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
+FONT = "Segoe UI" if sys.platform == "win32" else os.environ.get("AICD_FONT", "DejaVu Sans")
 
 
 def f(size: int = 10, weight: str = "normal"):
