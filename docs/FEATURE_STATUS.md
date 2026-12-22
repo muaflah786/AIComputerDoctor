@@ -1,10 +1,10 @@
 # Feature status: implemented, simulated, awaiting real-world testing
 
-Version 1.18.1. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
+Version 1.19.0. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
 
 How each feature has been tested:
 - **Real PC**: run on the real Windows 11 test computer (the test PC). Most of these were read-only runs.
-- **Automated**: unit and scenario tests against a simulated Windows or Linux system (341 tests, all passing; 2 need a real model or internet and are skipped by default).
+- **Automated**: unit and scenario tests against a simulated Windows or Linux system (349 tests, all passing; 2 need a real model or internet and are skipped by default).
 - **Simulated only**: works in tests and on simulated systems, but has not run on real hardware yet.
 
 Every feature below is implemented and covered by automated tests. The last column shows what real-world
@@ -238,3 +238,25 @@ Faults that only the real machines showed, all fixed in 1.18.1:
 **Not shown by this:** Windows 11 Home/Pro (the machines run Windows Server), a standard user with permission prompts,
 real sound, Wi-Fi, Bluetooth, brightness, battery, printers, cameras, USB sticks, driver rollback, the recovery USB stick,
 disk split and Windows Setup.
+
+## Recovery USB on a real virtual disk, and three Windows systems (1.19.0)
+
+`.github/workflows/usb-test.yml` makes a real disk (GPT, EFI partition, NTFS) holding Microsoft's small Windows (Windows PE), breaks it,
+and lets the recovery doctor repair it with Microsoft's own tools. All 13 tests pass:
+
+- a working disk is not called broken;
+- boot files deleted; start-up partition empty and without a drive letter; boot configuration damaged; Windows missing from the boot
+  menu; "Fix everything" with one YES;
+- file system repair; start-up menu entry added and removed; C: split with the files intact; files copied back from Windows.old;
+  files rescued to another drive; drivers listed; Windows Setup refused because a Windows exists.
+
+Faults it uncovered, all fixed: missing boot files could not be repaired; with two disks the wrong start-up partition could be chosen;
+the recovery stick could be mistaken for the computer; a stray drive letter was left behind; the old boot configuration was not
+really saved.
+
+`windows-test.yml` now runs on **Windows 11** (ARM), Windows Server 2025 and Windows Server 2022 (same core as Windows 10 21H2): all tests,
+all 75 Windows checks, and the break-and-repair tests, now with public DNS set and put back. The Windows 7 build opens on Windows Server
+2022; it has never run on Windows 7.
+
+**Not shown yet:** starting a computer from the stick, half-installed updates, crashing drivers, damaged registry files, BitLocker, old BIOS
+computers, and any real computer that does not start.

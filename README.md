@@ -109,6 +109,7 @@ The pictures show the app with a simulated computer.
 
 Every change runs on GitHub's own Windows machines, which are deleted afterwards: automatic tests, every check for real, and
 repairs that are tested by **breaking a setting, letting the doctor repair it, measuring it separately and undoing it**.
+The recovery doctor repairs a **real disk that is broken on purpose**: deleted boot files, damaged boot configuration, missing boot entry.
 Not yet tested on real hardware: sound, Wi-Fi, Bluetooth, brightness, batteries, printers and driver rollback.
 [What was tested, and what was only simulated](docs/FEATURE_STATUS.md).
 

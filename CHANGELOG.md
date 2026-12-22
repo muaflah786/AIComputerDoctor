@@ -12,6 +12,9 @@ First public release.
 - Optional search in Microsoft's documentation (asks every time) and an optional local AI that only explains.
 
 ### Fixed after tests on real Windows machines
+- **Recovery USB:** rebuilds boot files even when they are completely gone, never touches the start-up partition of another disk or of the stick itself, and really saves the old boot configuration.
+- The network check no longer fails on computers with several virtual adapters.
+- Scripts can no longer run past their time limit.
 - Leftover enrollment entries no longer make a home PC look like a company computer, which stopped a browser hijack from being removed.
 - The Defender check works when no scan was ever run.
 - The check for suspicious programs works when the app is started from PowerShell 7.
