@@ -194,28 +194,47 @@ def disk_test(out: Path) -> list[dict]:
 class VM:
     """QEMU virtual PC, driven through its monitor (keys and screenshots)."""
 
+    MODES = [["-accel", "whpx,kernel-irqchip=off"], ["-accel", "whpx,kernel-irqchip=off", "-cpu", "Westmere"], ["-accel", "tcg,thread=multi", "-cpu", "max"]]
+    mode = None                     # the first way of running that really showed a picture
+
     def __init__(self, out: Path, name: str, iso=None):
-        self.out, self.name, self.n = out, name, 0
+        self.out, self.name, self.n, self.port = out, name, 0, 4445
+        for mode in ([VM.mode] if VM.mode else VM.MODES):
+            self.port += 1
+            try:
+                self._start(mode, iso)
+                for _ in range(45):                    # also answers "Press any key to boot from CD or DVD"
+                    self.cmd("sendkey ret")
+                    time.sleep(0.6)
+                px, _ = self.shot("start")
+                lit = sum(1 for p in px if p > 25)
+                print("virtual PC", name, mode, "lit points:", lit, flush=True)
+                if lit > 3:
+                    VM.mode = mode
+                    return
+            except (OSError, RuntimeError) as exc:
+                print("virtual PC", name, mode, "failed:", str(exc)[:200], flush=True)
+            self.stop()
+        raise RuntimeError("the virtual PC never showed a picture")
+
+    def _start(self, mode, iso):
         q = Path(r"C:\Program Files\qemu")
-        vars_ = WORK / f"vars-{name}.fd"
-        vars_.write_bytes(b"\xff" * 540672)             # empty settings memory; the firmware prepares it itself
-        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std",
-                "-accel", "whpx,kernel-irqchip=off", "-accel", "tcg,thread=multi", "-cpu", "max",
-                "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}", "-drive", f"if=pflash,format=raw,file={vars_}",
+        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std", *mode,
+                "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}",
                 "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if iso else 1}",
-                "-nic", "none", "-monitor", "tcp:127.0.0.1:4445,server,nowait"]
+                "-nic", "none", "-monitor", f"tcp:127.0.0.1:{self.port},server,nowait"]
         if iso:
             args += ["-drive", f"file={iso},media=cdrom,if=none,id=cd", "-device", "ide-cd,drive=cd,bus=ahci.1,bootindex=1"]
-        self.log = open(out / f"qemu-{name}.log", "wb")
+        self.logfile = self.out / f"qemu-{self.name}-{self.port}.log"
+        self.log = open(self.logfile, "wb")
         self.p = subprocess.Popen(args, stdout=self.log, stderr=self.log)
-        for _ in range(30):
+        for _ in range(20):
             try:
-                self.s = socket.create_connection(("127.0.0.1", 4445), 5)
-                break
+                self.s = socket.create_connection(("127.0.0.1", self.port), 5)
+                return
             except OSError:
                 time.sleep(1)
-        else:
-            raise RuntimeError("the virtual PC did not start: " + (out / f"qemu-{name}.log").read_text(errors="replace")[-500:])
+        raise RuntimeError("did not start: " + self.logfile.read_text(errors="replace")[-300:])
 
     def cmd(self, c):
         self.s.sendall((c + "\n").encode())
@@ -258,7 +277,11 @@ class VM:
             self.cmd("quit")
         except OSError:
             pass
-        self.p.wait(30)
+        try:
+            self.p.wait(30)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+            self.p.wait(10)
         self.log.close()
 
 
@@ -269,25 +292,23 @@ def boot_test(out: Path) -> list[dict]:
     detach()
     iso = Path(os.environ["AICD_ISO"])
     vm = VM(out, "1-usb", iso)
-    for _ in range(40):                            # "Press any key to boot from CD or DVD"
-        vm.cmd("sendkey ret")
-        time.sleep(0.5)
-    t = vm.wait_still("doctor-menu", 60, 900)
+    t = vm.wait_still("doctor-menu", 60, 1500)
     print("menu after", t, "s", flush=True)
     vm.type("3\n")                                 # fix everything
-    vm.wait_still("fix-everything-plan", 25, 600)
+    vm.wait_still("fix-everything-plan", 40, 900)
     vm.type("YES\n")
-    vm.wait_still("fixed", 30, 600)
+    vm.wait_still("fixed", 60, 900)
     vm.stop()
     diskpart(f"select vdisk file={VHD}", "attach vdisk")
     time.sleep(5)
-    letters = sh(["powershell", "-NoProfile", "-Command",
-                  "$d = Get-Disk | Where-Object Location -like '*pc.vhdx*'; $p = Get-Partition -DiskNumber $d.Number | Where-Object GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; "
-                  "if (-not $p.DriveLetter -or [int]$p.DriveLetter -eq 0) { $p | Set-Partition -NewDriveLetter S }; Start-Sleep 2; Test-Path S:\\EFI\\Microsoft\\Boot\\BCD"])
-    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": "True" in letters, "detail": letters.strip()})
+    got = sh(["powershell", "-NoProfile", "-Command",
+              "$d = @(Get-Disk | Where-Object Location -like '*pc.vhdx*')[0]; $p = Get-Partition -DiskNumber $d.Number | Where-Object GptType -eq "
+              "'{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; $v = @($p.AccessPaths)[0]; if (-not $v) { $p | Add-PartitionAccessPath -AccessPath 'S:\\'; $v = 'S:\\' }; "
+              "[string]$v + ' ' + [IO.File]::Exists($v + 'EFI\\Microsoft\\Boot\\BCD')"], check=False)
+    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got.strip().endswith("True"), "detail": got.strip()[-200:]})
     detach()
     vm = VM(out, "2-own-disk")
-    vm.wait_still("started-from-own-disk", 40, 700)
+    vm.wait_still("started-from-own-disk", 60, 1200)
     _, rgb = vm.shot("final")
     vm.stop()
     green = sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
