@@ -4,7 +4,7 @@ Version 1.19.0. Development continues in phases from the audit (docs/AUDIT.md); 
 
 How each feature has been tested:
 - **Real PC**: run on the real Windows 11 test computer (the test PC). Most of these were read-only runs.
-- **Automated**: unit and scenario tests against a simulated Windows or Linux system (349 tests, all passing; 2 need a real model or internet and are skipped by default).
+- **Automated**: unit and scenario tests against a simulated Windows or Linux system (350 tests, all passing; 2 need a real model or internet and are skipped by default).
 - **Simulated only**: works in tests and on simulated systems, but has not run on real hardware yet.
 
 Every feature below is implemented and covered by automated tests. The last column shows what real-world
@@ -258,5 +258,10 @@ really saved.
 all 75 Windows checks, and the break-and-repair tests, now with public DNS set and put back. The Windows 7 build opens on Windows Server
 2022; it has never run on Windows 7.
 
-**Not shown yet:** starting a computer from the stick, half-installed updates, crashing drivers, damaged registry files, BitLocker, old BIOS
+A virtual PC (QEMU, UEFI) whose boot files were deleted was started from a virtual USB stick made by the shipped script. The doctor opened by
+itself, found the cause, repaired it after "Fix everything" and YES typed on the keyboard, and the PC then started from its own disk.
+This test found that the first PowerShell start can take longer than the old time limit in the recovery system; the start-up partition is
+now found without PowerShell.
+
+**Not shown yet:** a real computer started from a real stick, Secure Boot, half-installed updates, crashing drivers, damaged registry files, BitLocker, old BIOS
 computers, and any real computer that does not start.

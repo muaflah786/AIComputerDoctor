@@ -55,6 +55,10 @@ text menu that needs only the keyboard.
 - **Rescues your files** to another drive, also when Windows cannot be repaired.
 - Opens BitLocker drives with your recovery key, and offers a Windows installation **only when no Windows is there**.
 
+<p align="center"><img src="docs/images/usb-proof.png" alt="Three real pictures: a PC that does not start, the doctor started from the USB stick repairs it, and the PC starts from its own disk again" width="100%"></p>
+
+These are real pictures from the automatic test: a virtual PC whose boot files were deleted, repaired from the stick with the keyboard.
+
 **What no software can do:** if the computer shows nothing at all when you press the power button (no light, no fan, no maker's
 logo), it is a hardware fault such as the power supply, battery, memory or motherboard. No USB stick can start there.
 
@@ -109,7 +113,7 @@ The pictures show the app with a simulated computer.
 
 Every change runs on GitHub's own Windows machines, which are deleted afterwards: automatic tests, every check for real, and
 repairs that are tested by **breaking a setting, letting the doctor repair it, measuring it separately and undoing it**.
-The recovery doctor repairs a **real disk that is broken on purpose**: deleted boot files, damaged boot configuration, missing boot entry.
+The recovery doctor repairs a **real disk that is broken on purpose**: deleted boot files, damaged boot configuration, missing boot entry. A virtual PC is then started from the stick, repaired and started again.
 Not yet tested on real hardware: sound, Wi-Fi, Bluetooth, brightness, batteries, printers and driver rollback.
 [What was tested, and what was only simulated](docs/FEATURE_STATUS.md).
 
