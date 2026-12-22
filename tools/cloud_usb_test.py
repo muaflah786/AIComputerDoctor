@@ -1,0 +1,305 @@
+"""Recovery USB tests on a GitHub-hosted Windows machine, with a real virtual disk and a real virtual PC.
+
+  python tools/cloud_usb_test.py disk results   break a real Windows disk (a .vhdx) and repair it with Microsoft's tools
+  python tools/cloud_usb_test.py boot results   start a virtual PC from the recovery ISO, repair its unbootable disk by
+                                                keyboard, then start the PC from its own disk
+
+Refuses to run anywhere except on a GitHub-hosted runner.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+
+from aicd.rescue.offline import RescueDoctor  # noqa: E402
+from cloud_windows_test import on_throwaway_machine  # noqa: E402
+
+WORK = Path(r"C:\aicd_usb")
+VHD = WORK / "pc.vhdx"
+PE = Path(os.environ.get("AICD_PE_WORK", r"C:\aicd_winpe"))
+W, S = Path("W:\\"), Path("S:\\")
+
+
+def sh(args, timeout=900, check=True) -> str:
+    p = subprocess.run(args, capture_output=True, timeout=timeout)
+    out = (p.stdout + p.stderr).decode("utf-8", "replace")
+    if check and p.returncode != 0:
+        raise RuntimeError(f"{args[0]} {p.returncode}: {out[-600:]}")
+    return out
+
+
+def diskpart(*lines):
+    f = WORK / "dp.txt"
+    f.write_text("\r\n".join(lines) + "\r\n", encoding="ascii")
+    return sh(["diskpart", "/s", str(f)])
+
+
+def make_disk():
+    """A PC disk: EFI partition + Windows partition holding Microsoft's own small Windows (Windows PE) as the system."""
+    WORK.mkdir(exist_ok=True)
+    if VHD.exists():
+        diskpart(f"select vdisk file={VHD}", "detach vdisk")
+        VHD.unlink()
+    diskpart(f"create vdisk file={VHD} maximum=122880 type=expandable", f"select vdisk file={VHD}", "attach vdisk", "convert gpt",
+             "create partition efi size=200", "format quick fs=fat32 label=SYSTEM", "assign letter=S", "create partition msr size=16",
+             "create partition primary", "format quick fs=ntfs label=Windows", "assign letter=W")
+    sh(["dism", "/Apply-Image", f"/ImageFile:{PE / 'media' / 'sources' / 'boot.wim'}", "/Index:1", "/ApplyDir:W:\\"], 1800)
+    startnet = W / "Windows" / "System32" / "startnet.cmd"
+    startnet.write_text("@echo off\r\nwpeinit\r\ncolor 2F\r\ncls\r\necho.\r\necho   THIS PC STARTED FROM ITS OWN DISK\r\n", encoding="ascii")
+    for p, text in ((W / "Users/Sara/Documents/thesis.docx", "important"), (W / "Users/Sara/Pictures/cat.jpg", "cat"),
+                    (W / "Windows.old/Users/Sara/Documents/old-letter.docx", "old")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    sh(["bcdboot", "W:\\Windows", "/s", "S:", "/f", "UEFI"])
+
+
+def detach():
+    diskpart(f"select vdisk file={VHD}", "detach vdisk")
+
+
+BCD = S / "EFI" / "Microsoft" / "Boot" / "BCD"
+
+
+def remove_bcd():
+    for p in BCD.parent.glob("BCD*"):
+        sh(["attrib", "-r", "-s", "-h", str(p)], check=False)
+        p.unlink()
+
+
+def disk_test(out: Path) -> list[dict]:
+    rows = []
+    make_disk()
+    usb = WORK / "usb"
+    usb.mkdir(exist_ok=True)
+    d = RescueDoctor(roots=[W, S], usb=usb, firmware="uefi", allow_live=True)
+    win = d.find_windows()[0]
+
+    def test(name, fn):
+        t = time.time()
+        try:
+            ok, detail = fn()
+        except Exception as exc:
+            ok, detail = False, f"{type(exc).__name__}: {exc}"
+        rows.append({"name": name, "ok": bool(ok), "detail": str(detail)[:500], "seconds": round(time.time() - t)})
+        print(("PASS " if ok else "FAIL ") + name + " | " + str(detail)[:500], flush=True)
+
+    def bad():
+        return [i for i in d.diagnose(win) if i.severity == "critical"]
+
+    def fix(expect):
+        found = bad()
+        ids = [i.id for i in found]
+        if expect not in ids:
+            return False, f"found {ids}"
+        d.attempts.clear()
+        r = d.repair(next(i for i in found if i.id == expect), win, lambda t: True)
+        left = [i.id for i in bad()]
+        listing = sh(["bcdedit", "/store", str(BCD), "/enum", "osloader"], check=False)
+        return r.outcome == "fixed" and not left and "partition=W:" in listing, f"{ids} -> {r.outcome}: {r.message}; left {left}"
+
+    def missing():
+        remove_bcd()
+        return fix("boot_missing")
+
+    def damaged():
+        remove_bcd()
+        BCD.write_bytes(b"not a boot configuration" * 500)
+        return fix("boot_damaged")
+
+    def no_entry():
+        sh(["bcdedit", "/store", str(BCD), "/delete", "{default}"])
+        return fix("boot_no_entry")
+
+    def everything():
+        remove_bcd()
+        d.attempts.clear()
+        rs = d.fix_everything(win, d.diagnose(win))
+        return [r.outcome for r in rs] == ["fixed"] and not bad(), [(r.repair, r.outcome, r.message[:80]) for r in rs]
+
+    def chkdsk():
+        from aicd.rescue.offline import Issue
+        r = d.repair(Issue("fs_errors", "t", "d", fix="chkdsk_fix"), win, lambda t: True)
+        return r.outcome == "fixed", r.message
+
+    def entry():
+        d.usb = usb
+        (usb / "AIComputerDoctorPE.exe").write_bytes(b"x")
+        d._media = lambda: PE / "media"
+        r = d.add_boot_entry(win)
+        txt = sh(["bcdedit", "/store", str(BCD), "/enum", "all"], check=False)
+        has = "AI Computer Doctor (recovery)" in txt and "ramdisk=[W:]" in txt
+        r2 = d.remove_boot_entry(win)
+        txt2 = sh(["bcdedit", "/store", str(BCD), "/enum", "all"], check=False)
+        return (r.outcome, r2.outcome) == ("fixed", "fixed") and has and "AI Computer Doctor" not in txt2, f"{r.message} / {r2.message}"
+
+    def split():
+        info = d.split_info(win)
+        r = d.split_disk(win, 25)
+        parts = sh(["powershell", "-NoProfile", "-Command", "Get-Partition -DiskNumber %d | Format-Table -AutoSize | Out-String" % info["disk"]])
+        safe = (W / "Users/Sara/Documents/thesis.docx").read_text() == "important"
+        return r.outcome == "fixed" and safe, f"{r.message} {parts}"
+
+    def old():
+        r = d.copy_back_windows_old(win, "Sara", "Sara")
+        f = W / "Users/Sara/Recovered from Windows.old (Sara)/Documents/old-letter.docx"
+        return r.outcome == "fixed" and f.read_text() == "old" and (W / "Windows.old/Users/Sara/Documents/old-letter.docx").exists(), r.message
+
+    def rescue():
+        r = d.rescue_files(win, "Sara", "C:")
+        got = list(Path("C:\\Rescued files").rglob("thesis.docx"))
+        return r.outcome == "fixed" and got and (W / "Users/Sara/Documents/thesis.docx").exists(), r.message
+
+    def drivers():
+        rows_ = d.drivers(win)
+        return isinstance(rows_, list), f"{len(rows_)} separately installed drivers listed"
+
+    def refuse():
+        r = d.start_windows_setup(W)
+        return r.outcome == "skipped", r.message
+
+    test("A working disk is not called broken", lambda: (not bad(), [(i.id, i.detail[:150]) for i in bad()]))
+    test("Boot files deleted", missing)
+    test("Boot configuration damaged", damaged)
+    test("Windows missing from the boot menu", no_entry)
+    test("Fix everything with one YES", everything)
+    test("File system repair runs and is checked", chkdsk)
+    test("Start-up menu entry added and removed", entry)
+    test("C: split, new Data drive, files intact", split)
+    test("Files copied back from Windows.old", old)
+    test("Files rescued to another drive", rescue)
+    test("Drivers of the broken Windows are listed", drivers)
+    test("Windows Setup refused because a Windows exists", refuse)
+    detach()
+    return rows
+
+
+class VM:
+    """QEMU virtual PC, driven through its monitor (keys and screenshots)."""
+
+    def __init__(self, out: Path, name: str, iso=None):
+        self.out, self.name, self.n = out, name, 0
+        q = Path(r"C:\Program Files\qemu")
+        vars_ = WORK / f"vars-{name}.fd"
+        shutil.copy(q / "share" / "edk2-i386-vars.fd", vars_)
+        args = [str(q / "qemu-system-x86_64.exe"), "-machine", "q35", "-m", "3072", "-smp", "4", "-display", "none", "-vga", "std",
+                "-accel", "whpx,kernel-irqchip=off", "-accel", "tcg,thread=multi", "-cpu", "max",
+                "-drive", f"if=pflash,format=raw,readonly=on,file={q / 'share' / 'edk2-x86_64-code.fd'}", "-drive", f"if=pflash,format=raw,file={vars_}",
+                "-drive", f"file={VHD},format=vhdx,if=none,id=hd", "-device", "ahci,id=ahci", "-device", f"ide-hd,drive=hd,bus=ahci.0,bootindex={2 if iso else 1}",
+                "-nic", "none", "-monitor", "tcp:127.0.0.1:4445,server,nowait"]
+        if iso:
+            args += ["-drive", f"file={iso},media=cdrom,if=none,id=cd", "-device", "ide-cd,drive=cd,bus=ahci.1,bootindex=1"]
+        self.log = open(out / f"qemu-{name}.log", "wb")
+        self.p = subprocess.Popen(args, stdout=self.log, stderr=self.log)
+        for _ in range(30):
+            try:
+                self.s = socket.create_connection(("127.0.0.1", 4445), 5)
+                break
+            except OSError:
+                time.sleep(1)
+        else:
+            raise RuntimeError("the virtual PC did not start: " + (out / f"qemu-{name}.log").read_text(errors="replace")[-500:])
+
+    def cmd(self, c):
+        self.s.sendall((c + "\n").encode())
+        time.sleep(0.25)
+
+    def type(self, text):
+        for ch in text:
+            self.cmd("sendkey " + {"\n": "ret", " ": "spc"}.get(ch, ("shift-" + ch.lower()) if ch.isupper() else ch))
+
+    def shot(self, label):
+        from PIL import Image
+        self.n += 1
+        ppm = WORK / "shot.ppm"
+        ppm.unlink(missing_ok=True)
+        self.cmd(f"screendump {str(ppm).replace(chr(92), '/')}")
+        time.sleep(1.5)
+        png = self.out / f"{self.name}-{self.n:02d}-{label}.png"
+        with Image.open(ppm) as im:
+            im.save(png)
+            small = im.convert("L").resize((64, 36))
+            return list(small.getdata()), im.convert("RGB").resize((32, 18))
+
+    def wait_still(self, label, min_s, max_s):
+        """Wait until the picture has not changed for a while."""
+        start, last, same = time.time(), None, 0
+        while time.time() - start < max_s:
+            px, _ = self.shot("tmp")
+            (self.out / f"{self.name}-{self.n:02d}-tmp.png").unlink()
+            diff = 999 if last is None else sum(abs(a - b) for a, b in zip(px, last)) / len(px)
+            same = same + 1 if diff < 0.6 and max(px) > 60 else 0
+            last = px
+            if same >= 4 and time.time() - start > min_s:
+                break
+            time.sleep(4)
+        self.shot(label)
+        return round(time.time() - start)
+
+    def stop(self):
+        try:
+            self.cmd("quit")
+        except OSError:
+            pass
+        self.p.wait(30)
+        self.log.close()
+
+
+def boot_test(out: Path) -> list[dict]:
+    rows = []
+    make_disk()
+    remove_bcd()                                   # the PC cannot start any more
+    detach()
+    iso = Path(os.environ["AICD_ISO"])
+    vm = VM(out, "1-usb", iso)
+    for _ in range(40):                            # "Press any key to boot from CD or DVD"
+        vm.cmd("sendkey ret")
+        time.sleep(0.5)
+    t = vm.wait_still("doctor-menu", 60, 900)
+    print("menu after", t, "s", flush=True)
+    vm.type("3\n")                                 # fix everything
+    vm.wait_still("fix-everything-plan", 25, 600)
+    vm.type("YES\n")
+    vm.wait_still("fixed", 30, 600)
+    vm.stop()
+    diskpart(f"select vdisk file={VHD}", "attach vdisk")
+    time.sleep(5)
+    letters = sh(["powershell", "-NoProfile", "-Command",
+                  "$d = Get-Disk | Where-Object Location -like '*pc.vhdx*'; $p = Get-Partition -DiskNumber $d.Number | Where-Object GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'; "
+                  "if (-not $p.DriveLetter -or [int]$p.DriveLetter -eq 0) { $p | Set-Partition -NewDriveLetter S }; Start-Sleep 2; Test-Path S:\\EFI\\Microsoft\\Boot\\BCD"])
+    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": "True" in letters, "detail": letters.strip()})
+    detach()
+    vm = VM(out, "2-own-disk")
+    vm.wait_still("started-from-own-disk", 40, 700)
+    _, rgb = vm.shot("final")
+    vm.stop()
+    green = sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
+    rows.append({"name": "The repaired PC starts from its own disk", "ok": green > 0.5, "detail": f"{green:.0%} of the screen shows the green start screen"})
+    for r in rows:
+        print(("PASS " if r["ok"] else "FAIL ") + r["name"], "|", r["detail"], flush=True)
+    return rows
+
+
+def main() -> int:
+    if not on_throwaway_machine():
+        print("REFUSED: this test creates and breaks disks and only runs on a GitHub-hosted machine. Nothing was changed.")
+        return 1
+    mode, out = sys.argv[1], Path(sys.argv[2]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    rows = (disk_test if mode == "disk" else boot_test)(out)
+    (out / f"usb-{mode}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    with open(os.environ.get("GITHUB_STEP_SUMMARY") or os.devnull, "a", encoding="utf-8") as fh:
+        fh.write(f"## Recovery USB: {mode}\n\n| Test | Result |\n|---|---|\n" + "".join(f"| {r['name']} | {'passed' if r['ok'] else '**FAILED**'} |\n" for r in rows) + "\n")
+    return 0 if all(r["ok"] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

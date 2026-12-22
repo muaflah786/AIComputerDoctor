@@ -1,0 +1,53 @@
+# Builds the real recovery system (Windows PE) and tests it on a virtual disk and in a virtual PC.
+# The ISO contains Microsoft files, so it is never uploaded or published.
+name: Recovery USB test
+on:
+  push:
+    branches: [main]
+    paths: ["aicd/rescue/**", "run_recovery.py", "tools/make_recovery_usb.ps1", "tools/cloud_usb_test.py", "tools/usb/**", ".github/workflows/usb-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: usb-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  usb:
+    strategy:
+      fail-fast: false
+      matrix: { mode: [disk, boot] }
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build the program
+        shell: cmd
+        run: |
+          python -m pip install -q "pyinstaller>=6.0" pillow || exit /b 1
+          pyinstaller --noconfirm --clean --log-level WARN AIComputerDoctor.spec || exit /b 1
+      - name: Install Microsoft's Windows ADK and Windows PE
+        shell: powershell
+        run: choco install windows-adk windows-adk-winpe -y --no-progress | Select-Object -Last 15
+      - name: Make the recovery system with the shipped script
+        shell: powershell
+        run: |
+          .\tools\make_recovery_usb.ps1 -Work C:\aicd_winpe
+          Get-Item dist\*.iso | Format-List FullName, Length
+          Test-Path C:\aicd_winpe\media\START-HERE.txt
+      - name: Install QEMU (virtual PC)
+        if: matrix.mode == 'boot'
+        shell: powershell
+        run: |
+          choco install qemu -y --no-progress | Select-Object -Last 5
+          Get-ChildItem 'C:\Program Files\qemu\share\edk2*' | Select-Object Name
+      - name: Test
+        shell: cmd
+        env:
+          AICD_PE_WORK: C:\aicd_winpe
+          AICD_ISO: ${{ github.workspace }}\dist\AIComputerDoctor-Recovery.iso
+        run: python tools/cloud_usb_test.py ${{ matrix.mode }} results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "usb-${{ matrix.mode }}", path: results }
