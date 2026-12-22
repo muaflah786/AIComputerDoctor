@@ -13,6 +13,7 @@ First public release.
 
 ### Fixed after tests on real Windows machines
 - **Recovery USB:** rebuilds boot files even when they are completely gone, never touches the start-up partition of another disk or of the stick itself, and really saves the old boot configuration.
+- The recovery menu changes nothing at all, not even a drive letter, when it is opened inside a running Windows. The automatic tests never touch the disks of the computer they run on.
 - The network check no longer fails on computers with several virtual adapters.
 - Scripts can no longer run past their time limit.
 - Leftover enrollment entries no longer make a home PC look like a company computer, which stopped a browser hijack from being removed.

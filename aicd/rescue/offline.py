@@ -165,6 +165,7 @@ class RescueDoctor(ExtrasMixin):
         self.attempts: dict[str, int] = {}
         self.log: list[str] = []
         self.disks_api = Disks()
+        self.unseen_start_partition = False
 
     # ---- helpers
     def roots(self) -> list[Path]:
@@ -318,6 +319,9 @@ class RescueDoctor(ExtrasMixin):
         if place in letters:
             return f"{letters[place]}:"
         free = next((c for c in "STUVRQ" if c not in letters.values() and not present(Path(f"{c}:\\"))), None)
+        if not self.allow_live:             # inside a running Windows nothing is changed, not even a drive letter
+            self.unseen_start_partition = True
+            return None
         if free and self.disks_api.give_letter(place, free):
             return f"{free}:"
         self.note(f"The start-up partition {place} could not be given a drive letter.")
@@ -326,6 +330,9 @@ class RescueDoctor(ExtrasMixin):
     def _boot(self, win: WindowsInstall) -> list[Issue]:
         bcd, system = self._bcd_path()
         fix = {"system": system or "", "windows": win.letter}
+        if bcd is None and self.unseen_start_partition:
+            return [Issue("boot_unseen", "The boot files were not checked",
+                          "The start-up partition has no drive letter, and inside a running Windows nothing is changed to look at it.", "info", "possible")]
         if bcd is None:
             return [Issue("boot_missing", "The boot files are missing",
                           "No boot configuration (BCD) was found on the start-up partition, so the computer cannot find Windows.",

@@ -114,6 +114,7 @@ class Rig:
         # drive letters on the fake computer: the temporary folders stand in for C:, the ESP, the USB stick
         self.doctor = RescueDoctor(self.tools, roots=[self.c, self.esp, self.ext], usb=self.usb,
                                    firmware="uefi", allow_live=True)
+        self.doctor.disks_api = FakeDisks(None, {})         # never the disks of the computer the tests run on
 
     def win(self):
         w = self.doctor.find_windows()[0]
@@ -298,6 +299,10 @@ class StartPartitionTests(unittest.TestCase):
         self.d, self.t = self.rig.doctor, self.rig.tools
         self.d._roots = [self.rig.c]
         self.win = str(self.rig.c)[0].upper()          # stands for the letter of the Windows partition
+        free = mock.patch.object(offline, "present", lambda p, real=offline.present:
+                                 False if str(p)[:1] in "STUVRQ" and str(p)[1:2] == ":" else real(p))
+        free.start()                                  # letters S to V count as free, whatever this computer uses
+        self.addCleanup(free.stop)
 
     def disks(self, places, letters=()):
         self.d.disks_api = FakeDisks(places, letters)
@@ -309,6 +314,16 @@ class StartPartitionTests(unittest.TestCase):
         self.assertEqual(self.d._bcd_path(), (None, "S:"))
         self.assertEqual(api.given, [((0, 1), "S")], "only once")
         self.assertFalse(any(a[0] == "powershell" for a in self.t.calls), "Windows PE may have no disk commands for PowerShell")
+
+    def test_running_windows_gets_no_letter(self):
+        self.d.allow_live = False
+        api = self.disks([(0, 1)], {(0, 3): self.win})
+        self.assertEqual([i.id for i in self.d._boot(self.rig.win())], ["boot_unseen"])
+        self.assertEqual(api.given, [])
+
+    def test_simulated_computer_never_reaches_real_disks(self):
+        from aicd.rescue.disks import Disks
+        self.assertNotIsInstance(Rig().doctor.disks_api, Disks)
 
     def test_the_disk_windows_is_on_wins(self):
         api = self.disks([(0, 1), (1, 1)], {(1, 3): self.win, (0, 1): "T", (1, 1): "V"})

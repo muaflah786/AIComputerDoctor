@@ -20,7 +20,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from aicd.rescue.disks import Disks  # noqa: E402
 from aicd.rescue.offline import RescueDoctor  # noqa: E402
 from cloud_windows_test import on_throwaway_machine  # noqa: E402
 
@@ -319,7 +318,12 @@ def boot_test(out: Path) -> list[dict]:
     remove_bcd()                                   # the PC cannot start any more
     detach()
     make_stick()
+    def green(vm) -> float:                        # the start screen of the PC's own Windows is green
+        _, rgb = vm.shot("final")
+        return sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
+
     vm = VM(out, "0-broken-pc")                    # Windows' own error screen
+    before = green(vm)
     vm.stop()
     for n, mode in enumerate(VM.MODES):
         vm = VM(out, f"1-usb-{n}", STICK, [mode])
@@ -343,26 +347,14 @@ def boot_test(out: Path) -> list[dict]:
     vm.wait_changed("restarting", asks, 200)
     time.sleep(20)
     vm.stop()
-    diskpart(f"select vdisk file={VHD}", "attach vdisk")
-    time.sleep(5)
-    api = Disks()                                  # exactly the start-up partition of this disk, not of the test machine
-    number = next(disk for (disk, _), letter in api.letters().items() if Path(f"{letter}:\\Users\\Sara").exists())
-    place = next(p for p in api.start_partitions(True) if p[0] == number)
-    if place not in api.letters():
-        api.give_letter(place, "S")
-    letter = api.letters().get(place, "")
-    where = letter and bcd(letter).exists()
-    listing = sh(["bcdedit", "/store", str(bcd(letter)), "/enum", "osloader"], check=False) if where else "no boot configuration on the disk"
-    got = "winload.efi" in listing
-    rows.append({"name": "The doctor, started from USB in a virtual PC, rebuilt the boot files by keyboard", "ok": got, "detail": " ".join(listing.split())[:300]})
-    detach()
     vm = VM(out, "2-own-disk", modes=[mode])
     first, _ = vm.shot("first")
     vm.wait_changed("started-from-own-disk", first, 1200)
-    _, rgb = vm.shot("final")
+    after = green(vm)
     vm.stop()
-    green = sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
-    rows.append({"name": "The repaired PC starts from its own disk", "ok": green > 0.3, "detail": f"{green:.0%} of the screen shows the green start screen"})
+    rows.append({"name": "Without its boot files the PC does not start", "ok": before < 0.02, "detail": f"{before:.0%} of the screen is the green start screen"})
+    rows.append({"name": "Started from the USB stick and repaired by keyboard, the PC starts from its own disk", "ok": after > 0.3,
+                 "detail": f"{after:.0%} of the screen is the green start screen"})
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"], "|", r["detail"], flush=True)
     return rows

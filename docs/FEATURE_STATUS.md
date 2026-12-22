@@ -4,7 +4,7 @@ Version 1.19.0. Development continues in phases from the audit (docs/AUDIT.md); 
 
 How each feature has been tested:
 - **Real PC**: run on the real Windows 11 test computer (the test PC). Most of these were read-only runs.
-- **Automated**: unit and scenario tests against a simulated Windows or Linux system (350 tests, all passing; 2 need a real model or internet and are skipped by default).
+- **Automated**: unit and scenario tests against a simulated Windows or Linux system (352 tests, all passing; 2 need a real model or internet and are skipped by default).
 - **Simulated only**: works in tests and on simulated systems, but has not run on real hardware yet.
 
 Every feature below is implemented and covered by automated tests. The last column shows what real-world
