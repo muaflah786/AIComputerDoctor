@@ -298,7 +298,7 @@ class RescueDoctor(ExtrasMixin):
 
     def _start_partition(self) -> Optional[str]:
         """Letter of the partition the computer starts from, found by its type, even when it is empty or has no letter.
-        (Windows does not report such a letter in DriveLetter, only in AccessPaths.)
+        (Get-Partition does not report the letter of such a partition; the volume list does.)
 
         Only the disk Windows is on counts. Another disk is used only if it is the single candidate; with several, writing
         boot files could change the wrong system. USB drives, this stick too, are never used."""
@@ -309,9 +309,10 @@ class RescueDoctor(ExtrasMixin):
             rows = self.ps_json(
                 f"$w = @(Get-Partition -DriveLetter '{win}' -ErrorAction SilentlyContinue)[0].DiskNumber; "
                 "$inside = @(Get-Disk | Where-Object { $_.BusType -ne 'USB' } | ForEach-Object { $_.Number }); "
+                "$vol = @{}; foreach ($v in @(Get-CimInstance Win32_Volume)) { if ($v.DriveLetter) { $vol[[string]$v.DeviceID] = ([string]$v.DriveLetter).Substring(0, 1) } }; "
                 f"@(Get-Partition | Where-Object {{ ({kind}) -and $inside -contains $_.DiskNumber }} | ForEach-Object {{ @{{ disk = $_.DiskNumber; "
                 "part = $_.PartitionNumber; same = ($_.DiskNumber -eq $w); letter = [string]@($_.AccessPaths | "
-                "Where-Object { $_ -match '^[A-Z]:' } | ForEach-Object { $_.Substring(0, 1) })[0] } })")
+                "ForEach-Object { if ($_ -match '^[A-Z]:') { $_.Substring(0, 1) } elseif ($vol[[string]$_]) { $vol[[string]$_] } })[0] } })")
         except Exception as exc:
             self.note(f"Start-up partition not found: {exc}")
             return None

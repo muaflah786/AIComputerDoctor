@@ -119,9 +119,14 @@ def disk_test(out: Path) -> list[dict]:
         now = d._start_partition()
         print("start-up partition is", now, flush=True)
         if now != "S:":                                   # Windows or the doctor chose another letter: back to S for the next test
-            diskpart(f"select volume {now[0]}", f"remove letter={now[0]}", "assign letter=S")
+            for step in ((f"select volume {now[0]}", f"remove letter={now[0]}"), (f"select vdisk file={VHD}", "select partition 1", "assign letter=S")):
+                try:
+                    diskpart(*step)
+                except RuntimeError as exc:
+                    print("letter:", exc, flush=True)
         listing = sh(["bcdedit", "/store", str(BCD), "/enum", "osloader"], check=False)
-        return r.outcome == "fixed" and not left and "partition=W:" in listing, f"{ids} -> {r.outcome}: {r.message}; left {left}"
+        letters = [c for c in "RSTUVQ" if Path(f"{c}:\\").exists()]
+        return r.outcome == "fixed" and not left and "partition=W:" in listing and len(letters) == 1, f"letters {letters}; {ids} -> {r.outcome}: {r.message}; left {left}"
 
     def missing():
         remove_bcd()
