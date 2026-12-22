@@ -1,0 +1,34 @@
+# Push a tag such as v1.19.0 to build and publish a release with checksums.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: built }
+      - name: Pack and publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          test "$V" = "$(python3 -c 'import aicd; print(aicd.__version__)')"
+          mkdir out
+          for b in windows windows7-experimental; do
+            mv "built/AIComputerDoctor-$b" AIComputerDoctor
+            zip -qr "out/AIComputerDoctor-$V-$b.zip" AIComputerDoctor
+            rm -r AIComputerDoctor
+          done
+          (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          awk -v v="$V" '$0 ~ "^## \\["v"\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" out/* --title "AI Computer Doctor $V" --notes-file notes.md

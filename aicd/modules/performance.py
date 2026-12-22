@@ -1,6 +1,8 @@
 """Performance: CPU, memory, disk activity, startup programs, hung applications, uptime."""
 from __future__ import annotations
 
+import re
+
 from ..core.models import RISK_DISRUPTIVE, RISK_SAFE, Check, Finding, Repair
 from .common import as_list, num
 
@@ -173,7 +175,7 @@ $scheme = Get-AicdNative 'powercfg.exe' @('/getactivescheme')
 
 
 def _protected(name: str) -> bool:
-    return (name or "").lower().removesuffix(".exe") in PROTECTED_PROCESSES
+    return re.sub(r"\.exe$", "", (name or "").lower()) in PROTECTED_PROCESSES
 
 
 def _proc_choice(p: dict) -> dict:

@@ -277,6 +277,26 @@ function Add-PartitionAccessPath { $global:touched = $true }
         self.assertIn("services", r.data)
 
 
+class WindowsSevenTests(unittest.TestCase):
+    def test_newer_commands_are_skipped_not_misread(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"AICD_WINDOWS_VERSION": "6.1"}):
+            r = FakeRunner(healthy_state())
+            d = tempfile.mkdtemp()
+            try:
+                e = Engine(r, History(Path(d) / "h.db"), Settings(Path(d) / "s.json"))
+                from aicd.core.models import CheckContext
+                runs = {c.id: e.run_check(c, CheckContext(True, set(), "")) for c in CHECKS.values() if "windows" in c.platforms}
+            finally:
+                shutil.rmtree(d, ignore_errors=True)
+            skipped = {i for i, x in runs.items() if x.skipped}
+            self.assertTrue({"usb.drives", "net.adapters", "security.defender"} <= skipped)
+            self.assertFalse({"sys.crashes", "perf.cpu", "audio.services", "storage.volumes", "printer.spooler"} & skipped)
+            self.assertLess(len(skipped), 25, sorted(skipped))
+        from aicd.platform import too_new_for_this_windows
+        self.assertFalse(too_new_for_this_windows(CHECKS["usb.drives"].script), "Windows 10 and 11 skip nothing")
+
+
 class FoundOnRealWindowsTests(unittest.TestCase):
     """Faults that only a real Windows showed (GitHub-hosted machine, 1.18.0)."""
 

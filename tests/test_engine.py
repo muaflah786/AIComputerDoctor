@@ -162,7 +162,7 @@ class EngineTests(unittest.TestCase):
         st["audio.endpoints"]["endpoints"][0]["muted"] = True
         effects = {"audio.unmute": lambda s, p: {"done": True}}
         for _ in range(3):
-            r = FakeRunner(healthy_state() | {"audio.endpoints": st["audio.endpoints"]}, effects=effects)
+            r = FakeRunner({**healthy_state(), "audio.endpoints": st["audio.endpoints"]}, effects=effects)
             s = self.engine(r).diagnose_and_repair("no sound", RecordingUI())
         p = self.outcome(s, "audio.muted")
         self.assertEqual(p.attempts[0].outcome, "skipped")

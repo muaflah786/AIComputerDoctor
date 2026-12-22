@@ -188,6 +188,7 @@ class App:
             self.watch_store = None
         from ..platform import current as current_platform
         self.win = current_platform() == "windows"   # pages built on Windows-only scripts
+        self.runner_too_old = self.runner.too_old() if hasattr(self.runner, "too_old") else ""
         self._build()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.root.after(100, self._pump)
@@ -195,7 +196,11 @@ class App:
             self.root.after(800, self._offer_interrupted)
         if not self.runner.available:
             self.show_page("diagnose")
-            self.on_status("This application needs Windows 10 or 11 (PowerShell was not found).", 0)
+            self.on_status("This application needs Windows (PowerShell was not found).", 0)
+        elif self.runner_too_old:
+            self.show_page("diagnose")
+            self.on_status(self.runner_too_old, 0)
+            self.root.after(500, lambda: messagebox.showwarning(APP_NAME, self.runner_too_old))
         elif not self.win:
             self.on_status("Running on Linux: network, disk and sound checks are available. Health, hardware and "
                            "early-warning pages are Windows-only for now.", 0)
@@ -442,7 +447,7 @@ class App:
         if self.worker and self.worker.is_alive():
             return
         if not self.runner.available:
-            messagebox.showerror(APP_NAME, "AI Computer Doctor works on Windows 10 and Windows 11 only.")
+            messagebox.showerror(APP_NAME, "PowerShell was not found. AI Computer Doctor needs Windows.")
             return
         text = self.complaint_text() if text is None else text
         self.show_page("diagnose")

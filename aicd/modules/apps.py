@@ -1,6 +1,8 @@
 """Applications: crashes, hangs, missing runtimes, installer problems and Microsoft Store apps."""
 from __future__ import annotations
 
+import re
+
 from ..core.models import (OUTCOME_FAILED, OUTCOME_PARTIAL, OUTCOME_RESOLVED, RISK_MODERATE, RISK_SAFE, Check, Finding, Repair)
 from .common import analyze_services, as_list, num, services_script
 
@@ -65,7 +67,7 @@ def _analyze_crashes(data, ctx):
     for g in as_list(data.get("apps")):
         count = int(num(g.get("count")))
         app = g.get("app") or "?"
-        base = app.lower().removesuffix(".exe")
+        base = re.sub(r"\.exe$", "", app.lower())
         mentioned = base and len(base) >= 3 and base in text
         if count < 2 and not mentioned:
             continue

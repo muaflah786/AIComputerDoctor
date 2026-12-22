@@ -18,7 +18,7 @@ from ..core.models import (RISK_DISRUPTIVE, OUTCOME_DECLINED, OUTCOME_FAILED, OU
                            OUTCOME_RESOLVED, OUTCOME_SKIPPED, OUTCOME_UNVERIFIED, RISK_SAFE, SEVERITY_WEIGHT, Check, CheckContext, CheckRun,
                            DiagnosisSession, Finding, ProblemReport, Repair, RepairAttempt)
 from ..modules import CHECKS, REPAIRS, checks_for
-from ..platform import current as current_platform
+from ..platform import current as current_platform, too_new_for_this_windows
 from ..nlp.classifier import SymptomClassifier
 from . import rootcause, verifier
 from .explain import repair_card
@@ -128,6 +128,8 @@ class Engine:
     def run_check(self, check: Check, ctx: CheckContext, params: Optional[dict] = None) -> CheckRun:
         if check.needs_admin and not self.runner.admin:
             return CheckRun(check.id, ok=False, skipped=True, error="Needs administrator rights")
+        if "windows" in check.platforms and too_new_for_this_windows(check.script):
+            return CheckRun(check.id, ok=False, skipped=True, error="Not available on Windows 7")
         res = self.runner.run(check.script, {**check.params, **(params or {})} or None, timeout=check.timeout)
         run = CheckRun(check.id, ok=res.ok, data=res.data, error=res.error, duration=res.duration)
         if res.ok:
@@ -311,6 +313,8 @@ class Engine:
         for rid in f.repairs:
             if rid not in REPAIRS or rid in ordered:
                 continue
+            if too_new_for_this_windows(REPAIRS[rid].script, REPAIRS[rid].backup_script, REPAIRS[rid].rollback_script):
+                continue                    # its commands do not exist on Windows 7
             ordered.append(rid)
 
         def penalty(rid: str) -> int:

@@ -4,6 +4,8 @@ PowerShell resolves functions before cmdlets, so defining e.g. `function Get-Cim
 of a script lets us run its genuine parsing/shaping logic on any OS. The JSON result is then fed
 into the Python analyser, giving an end-to-end test of check script + analyser.
 """
+from __future__ import annotations
+
 import os
 import unittest
 from pathlib import Path

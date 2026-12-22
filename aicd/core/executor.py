@@ -126,6 +126,21 @@ class PowerShellRunner:
     def admin(self) -> bool:
         return self._admin
 
+    def too_old(self) -> str:
+        """Windows 7 ships PowerShell 2, which cannot run the checks. Returns what to install, or ''."""
+        if not IS_WINDOWS or sys.getwindowsversion()[:2] >= (6, 2):
+            return ""
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\PowerShell\3\PowerShellEngine") as k:
+                version = str(winreg.QueryValueEx(k, "PowerShellVersion")[0])
+        except OSError:
+            version = "2.0"
+        if version.startswith("5."):
+            return ""
+        return (f"This Windows 7 has PowerShell {version}. The doctor needs version 5.1: install 'Windows Management Framework 5.1' "
+                "from Microsoft (free), restart, and open the doctor again.")
+
     @staticmethod
     def _find_powershell() -> Optional[str]:
         if IS_WINDOWS:
