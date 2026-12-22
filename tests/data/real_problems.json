@@ -1,0 +1,908 @@
+[
+ {
+  "text": "Windows 7 SP1 Windows Update stuck checking for updates",
+  "year": 2015,
+  "views": 3340057,
+  "source": "https://superuser.com/questions/951960/windows-7-sp1-windows-update-stuck-checking-for-updates",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "Option to Turn Bluetooth on or off is Missing",
+  "year": 2015,
+  "views": 1448268,
+  "source": "https://superuser.com/questions/946581/option-to-turn-bluetooth-on-or-off-is-missing",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "How to fix blurry text in Windows 10 with multiple monitors",
+  "year": 2018,
+  "views": 634444,
+  "source": "https://superuser.com/questions/1287429/how-to-fix-blurry-text-in-windows-10-with-multiple-monitors",
+  "expect": [
+   "blurry_text"
+  ]
+ },
+ {
+  "text": "Keyboard language keeps changing in Windows 10",
+  "year": 2015,
+  "views": 545127,
+  "source": "https://superuser.com/questions/976947/keyboard-language-keeps-changing-in-windows-10",
+  "expect": [
+   "keyboard_wrong_letters"
+  ]
+ },
+ {
+  "text": "Windows 10 Wi-Fi issue: \"Can't connect to this network\"",
+  "year": 2015,
+  "views": 492723,
+  "source": "https://superuser.com/questions/1003835/windows-10-wi-fi-issue-cant-connect-to-this-network",
+  "expect": [
+   "wifi_problem"
+  ]
+ },
+ {
+  "text": "Windows 10 upgrade assistant stuck at 99%",
+  "year": 2016,
+  "views": 489833,
+  "source": "https://superuser.com/questions/1087029/windows-10-upgrade-assistant-stuck-at-99",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "Windows 10 high memory usage (unknown reason)",
+  "year": 2015,
+  "views": 453565,
+  "source": "https://superuser.com/questions/949244/windows-10-high-memory-usage-unknown-reason",
+  "expect": [
+   "high_memory"
+  ]
+ },
+ {
+  "text": "Locked out of Windows 10: login no longer shows Administrator, but only an account that I never used",
+  "year": 2015,
+  "views": 366759,
+  "source": "https://superuser.com/questions/951907/locked-out-of-windows-10-login-no-longer-shows-administrator-but-only-an-accou",
+  "expect": [
+   "forgot_password",
+   "wrong_profile"
+  ]
+ },
+ {
+  "text": "Windows 10 is unable to load Android devices as MTP devices",
+  "year": 2015,
+  "views": 345179,
+  "source": "https://superuser.com/questions/950405/windows-10-is-unable-to-load-android-devices-as-mtp-devices",
+  "expect": [
+   "phone_not_detected"
+  ]
+ },
+ {
+  "text": "Windows 10 doesn't shut down properly",
+  "year": 2015,
+  "views": 332894,
+  "source": "https://superuser.com/questions/957433/windows-10-doesnt-shut-down-properly",
+  "expect": [
+   "shutdown_problem"
+  ]
+ },
+ {
+  "text": "Unable to access shared folder without user name and password in windows 10",
+  "year": 2015,
+  "views": 285744,
+  "source": "https://superuser.com/questions/959218/unable-to-access-shared-folder-without-user-name-and-password-in-windows-10",
+  "expect": [
+   "file_sharing"
+  ]
+ },
+ {
+  "text": "Cannot boot windows 10, “bootrec /fixboot” gives “access denied”",
+  "year": 2018,
+  "views": 280059,
+  "source": "https://superuser.com/questions/1285268/cannot-boot-windows-10-bootrec-fixboot-gives-access-denied",
+  "expect": [
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "Windows Update doesn't work and consumes 100% of CPU (Win7 SP1)",
+  "year": 2015,
+  "views": 272034,
+  "source": "https://superuser.com/questions/944574/windows-update-doesnt-work-and-consumes-100-of-cpu-win7-sp1",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "Windows Disk I/O 100% at boot for 20 Minutes",
+  "year": 2015,
+  "views": 260414,
+  "source": "https://superuser.com/questions/944067/windows-disk-i-o-100-at-boot-for-20-minutes",
+  "expect": [
+   "high_disk"
+  ]
+ },
+ {
+  "text": "Where can I find last \"blue screen\" error message after reboot in Windows 10?",
+  "year": 2016,
+  "views": 242886,
+  "source": "https://superuser.com/questions/1097234/where-can-i-find-last-blue-screen-error-message-after-reboot-in-windows-10",
+  "expect": [
+   "bsod"
+  ]
+ },
+ {
+  "text": "Very low sound in Windows 10",
+  "year": 2015,
+  "views": 242053,
+  "source": "https://superuser.com/questions/948954/very-low-sound-in-windows-10",
+  "expect": [
+   "audio_quality",
+   "no_sound"
+  ]
+ },
+ {
+  "text": "Windows 10 DNS resolution via VPN connection not working",
+  "year": 2015,
+  "views": 227479,
+  "source": "https://superuser.com/questions/966832/windows-10-dns-resolution-via-vpn-connection-not-working",
+  "expect": [
+   "vpn_problem",
+   "dns_error"
+  ]
+ },
+ {
+  "text": "Windows 10 volume randomly jumps to 100%",
+  "year": 2015,
+  "views": 209707,
+  "source": "https://superuser.com/questions/948602/windows-10-volume-randomly-jumps-to-100",
+  "expect": [
+   "audio_quality"
+  ]
+ },
+ {
+  "text": "Win10 Error: \"We can't set up mobile hotspot.\"",
+  "year": 2015,
+  "views": 192654,
+  "source": "https://superuser.com/questions/970940/win10-error-we-cant-set-up-mobile-hotspot",
+  "expect": [
+   "hotspot_problem"
+  ]
+ },
+ {
+  "text": "I cannot adjust screen brightness in Windows 10",
+  "year": 2015,
+  "views": 181964,
+  "source": "https://superuser.com/questions/948587/i-cannot-adjust-screen-brightness-in-windows-10",
+  "expect": [
+   "brightness_stuck"
+  ]
+ },
+ {
+  "text": "AltGr randomly stops working on windows 10",
+  "year": 2016,
+  "views": 172783,
+  "source": "https://superuser.com/questions/1149165/altgr-randomly-stops-working-on-windows-10",
+  "expect": [
+   "keyboard_problem"
+  ]
+ },
+ {
+  "text": "Dual monitors won't \"wake up\" after sleep",
+  "year": 2017,
+  "views": 155258,
+  "source": "https://superuser.com/questions/1225764/dual-monitors-wont-wake-up-after-sleep",
+  "expect": [
+   "multi_monitor",
+   "wont_wake"
+  ]
+ },
+ {
+  "text": "my windows 10 pc got really slow although CPU and memory usage is fine. what else can I do?",
+  "year": 2016,
+  "views": 135490,
+  "source": "https://superuser.com/questions/1077801/my-windows-10-pc-got-really-slow-although-cpu-and-memory-usage-is-fine-what-els",
+  "expect": [
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "Cannot ping a Windows 11 machine",
+  "year": 2021,
+  "views": 141303,
+  "source": "https://superuser.com/questions/1683853/cannot-ping-a-windows-11-machine",
+  "expect": [
+   "file_sharing"
+  ]
+ },
+ {
+  "text": "CPU Constantly at 100% In Task Manager, But Not in Process Explorer",
+  "year": 2016,
+  "views": 118311,
+  "source": "https://superuser.com/questions/1060567/cpu-constantly-at-100-in-task-manager-but-not-in-process-explorer",
+  "expect": [
+   "high_cpu"
+  ]
+ },
+ {
+  "text": "Windows 10 default programs keep changing",
+  "year": 2016,
+  "views": 114382,
+  "source": "https://superuser.com/questions/1022063/windows-10-default-programs-keep-changing",
+  "expect": [
+   "default_apps"
+  ]
+ },
+ {
+  "text": "How do I delete a file that Windows says doesn't exist?",
+  "year": 2017,
+  "views": 105725,
+  "source": "https://superuser.com/questions/1277529/how-do-i-delete-a-file-that-windows-says-doesnt-exist",
+  "expect": [
+   "file_locked"
+  ]
+ },
+ {
+  "text": "Windows 10 keeps changing default browser to Internet Explorer at reboot",
+  "year": 2016,
+  "views": 100975,
+  "source": "https://superuser.com/questions/1053049/windows-10-keeps-changing-default-browser-to-internet-explorer-at-reboot",
+  "expect": [
+   "default_apps"
+  ]
+ },
+ {
+  "text": "Windows 10 won't let me set default apps for file extensions",
+  "year": 2018,
+  "views": 85508,
+  "source": "https://superuser.com/questions/1366302/windows-10-wont-let-me-set-default-apps-for-file-extensions",
+  "expect": [
+   "default_apps"
+  ]
+ },
+ {
+  "text": "How to fix Windows 10 blurry fonts in applications?",
+  "year": 2015,
+  "views": 85061,
+  "source": "https://superuser.com/questions/947391/how-to-fix-windows-10-blurry-fonts-in-applications",
+  "expect": [
+   "blurry_text"
+  ]
+ },
+ {
+  "text": "Windows 10 Start menu, notification center, store apps not working",
+  "year": 2015,
+  "views": 73756,
+  "source": "https://superuser.com/questions/950680/windows-10-start-menu-notification-center-store-apps-not-working",
+  "expect": [
+   "system_files"
+  ]
+ },
+ {
+  "text": "What is the cause of a high CPU usage of 'system and compressed memory' in Windows 10?",
+  "year": 2016,
+  "views": 70128,
+  "source": "https://superuser.com/questions/1020629/what-is-the-cause-of-a-high-cpu-usage-of-system-and-compressed-memory-in-windo",
+  "expect": [
+   "high_cpu"
+  ]
+ },
+ {
+  "text": "Bluetooth headset doesn't work as headphones only as hands-free (headset) on windows 11",
+  "year": 2021,
+  "views": 68245,
+  "source": "https://superuser.com/questions/1692847/bluetooth-headset-doesnt-work-as-headphones-only-as-hands-free-headset-on-win",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Windows 11 system keeps sleeping",
+  "year": 2023,
+  "views": 61557,
+  "source": "https://superuser.com/questions/1782253/windows-11-system-keeps-sleeping",
+  "expect": [
+   "sleeps_too_soon"
+  ]
+ },
+ {
+  "text": "Windows 10 update stuck on endless \"Retry\"",
+  "year": 2015,
+  "views": 55862,
+  "source": "https://superuser.com/questions/1001649/windows-10-update-stuck-on-endless-retry",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "CompatTelRunner.exe is causing 100% CPU usage",
+  "year": 2021,
+  "views": 52385,
+  "source": "https://superuser.com/questions/1660935/compattelrunner-exe-is-causing-100-cpu-usage",
+  "expect": [
+   "high_cpu"
+  ]
+ },
+ {
+  "text": "Windows explorer freezes when using Open with option",
+  "year": 2016,
+  "views": 51629,
+  "source": "https://superuser.com/questions/1098390/windows-explorer-freezes-when-using-open-with-option",
+  "expect": [
+   "explorer_slow"
+  ]
+ },
+ {
+  "text": "Task bar icons missing on second screen",
+  "year": 2021,
+  "views": 47075,
+  "source": "https://superuser.com/questions/1695515/task-bar-icons-missing-on-second-screen",
+  "expect": [
+   "system_files",
+   "multi_monitor",
+   "desktop_icons"
+  ]
+ },
+ {
+  "text": "High memory usage by msedgewebview2.exe every few days",
+  "year": 2022,
+  "views": 43679,
+  "source": "https://superuser.com/questions/1758273/high-memory-usage-by-msedgewebview2-exe-every-few-days",
+  "expect": [
+   "high_memory"
+  ]
+ },
+ {
+  "text": "onedrive won't let me stop syncing Desktop and Documents",
+  "year": 2022,
+  "views": 40976,
+  "source": "https://superuser.com/questions/1728621/onedrive-wont-let-me-stop-syncing-desktop-and-documents",
+  "expect": [
+   "onedrive_problem"
+  ]
+ },
+ {
+  "text": "Why is Windows 11 getting my time zone wrong?",
+  "year": 2024,
+  "views": 33966,
+  "source": "https://superuser.com/questions/1826004/why-is-windows-11-getting-my-time-zone-wrong",
+  "expect": [
+   "wrong_time"
+  ]
+ },
+ {
+  "text": "How to fix extremely slow Microsoft Store downloads?",
+  "year": 2023,
+  "views": 33954,
+  "source": "https://superuser.com/questions/1783935/how-to-fix-extremely-slow-microsoft-store-downloads",
+  "expect": [
+   "store_problem"
+  ]
+ },
+ {
+  "text": "Windows 11 doesn't change audio output automatically",
+  "year": 2022,
+  "views": 30556,
+  "source": "https://superuser.com/questions/1720145/windows-11-doesnt-change-audio-output-automatically",
+  "expect": [
+   "no_sound",
+   "wrong_audio_device"
+  ]
+ },
+ {
+  "text": "Windows 11 file explorer no longer shows thumbnails for PNG images",
+  "year": 2022,
+  "views": 14917,
+  "source": "https://superuser.com/questions/1715298/windows-11-file-explorer-no-longer-shows-thumbnails-for-png-images",
+  "expect": [
+   "desktop_icons"
+  ]
+ },
+ {
+  "text": "Slow file explorer on Windows 11",
+  "year": 2022,
+  "views": 12745,
+  "source": "https://superuser.com/questions/1715734/slow-file-explorer-on-windows-11",
+  "expect": [
+   "explorer_slow"
+  ]
+ },
+ {
+  "text": "Why am I experiencing slow context menu in Windows 11?",
+  "year": 2023,
+  "views": 11433,
+  "source": "https://superuser.com/questions/1768513/why-am-i-experiencing-slow-context-menu-in-windows-11",
+  "expect": [
+   "explorer_slow"
+  ]
+ },
+ {
+  "text": "Windows C: drive apparently nearly empty but cannot account for the used storage",
+  "year": 2024,
+  "views": 10947,
+  "source": "https://superuser.com/questions/1829558/windows-c-drive-apparently-nearly-empty-but-cannot-account-for-the-used-storage",
+  "expect": [
+   "disk_full"
+  ]
+ },
+ {
+  "text": "Browsing OneDrive folders with Explorer on Windows 11 Slow",
+  "year": 2022,
+  "views": 7805,
+  "source": "https://superuser.com/questions/1758056/browsing-onedrive-folders-with-explorer-on-windows-11-slow",
+  "expect": [
+   "onedrive_problem"
+  ]
+ },
+ {
+  "text": "Moving folders within Microsoft OneDrive painfully slow",
+  "year": 2023,
+  "views": 7487,
+  "source": "https://superuser.com/questions/1769366/moving-folders-within-microsoft-onedrive-painfully-slow",
+  "expect": [
+   "onedrive_problem"
+  ]
+ },
+ {
+  "text": "File Explorer is slow when traversing files synced with OneDrive on Windows 11",
+  "year": 2025,
+  "views": 5564,
+  "source": "https://superuser.com/questions/1891413/file-explorer-is-slow-when-traversing-files-synced-with-onedrive-on-windows-11",
+  "expect": [
+   "onedrive_problem",
+   "explorer_slow"
+  ]
+ },
+ {
+  "text": "Windows Unable to Delete ._. File",
+  "year": 2015,
+  "views": 9685,
+  "source": "https://superuser.com/questions/997590/windows-unable-to-delete-file",
+  "expect": [
+   "file_locked"
+  ]
+ },
+ {
+  "text": "Windows 11 black screen with cursor after turning on",
+  "year": 2025,
+  "views": 2340,
+  "source": "https://superuser.com/questions/1924908/windows-11-black-screen-with-cursor-after-turning-on",
+  "expect": [
+   "black_screen"
+  ]
+ },
+ {
+  "text": "Why am I experiencing slow login with Windows 11?",
+  "year": 2025,
+  "views": 4666,
+  "source": "https://superuser.com/questions/1877066/why-am-i-experiencing-slow-login-with-windows-11",
+  "expect": [
+   "slow_startup",
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "Windows 11 Snipping Tool: \"This app can't open\" error message",
+  "year": 2021,
+  "views": 4318,
+  "source": "https://superuser.com/questions/1685568/windows-11-snipping-tool-this-app-cant-open-error-message",
+  "expect": [
+   "app_wont_open"
+  ]
+ },
+ {
+  "text": "Windows failed to boot with INACCESSIBLE_BOOT_DEVICE after removing a partition",
+  "year": 2026,
+  "views": 1340,
+  "source": "https://superuser.com/questions/1938416/windows-failed-to-boot-with-inaccessible-boot-device-after-removing-a-partition",
+  "expect": [
+   "bsod",
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "High CPU usage realted to \"nvlddmkm.sys\"",
+  "year": 2024,
+  "views": 2993,
+  "source": "https://superuser.com/questions/1826534/high-cpu-usage-realted-to-nvlddmkm-sys",
+  "expect": [
+   "high_cpu"
+  ]
+ },
+ {
+  "text": "Windows feature update failed (code 0x80070052)",
+  "year": 2025,
+  "views": 1261,
+  "source": "https://superuser.com/questions/1905733/windows-feature-update-failed-code-0x80070052",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "Disk usage at 100% when any single program runs",
+  "year": 2026,
+  "views": 185,
+  "source": "https://superuser.com/questions/1936427/disk-usage-at-100-when-any-single-program-runs",
+  "expect": [
+   "high_disk"
+  ]
+ },
+ {
+  "text": "Conclusively stop wake timers from waking Windows 10 desktop",
+  "year": 2015,
+  "views": 183759,
+  "source": "https://superuser.com/questions/973009/conclusively-stop-wake-timers-from-waking-windows-10-desktop",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Windows 10 high memory usage (unknown reason)",
+  "year": 2015,
+  "views": 453565,
+  "source": "https://superuser.com/questions/949244/windows-10-high-memory-usage-unknown-reason",
+  "expect": [
+   "high_memory"
+  ]
+ },
+ {
+  "text": "Unable to install fonts on Windows 10",
+  "year": 2015,
+  "views": 171290,
+  "source": "https://superuser.com/questions/957907/unable-to-install-fonts-on-windows-10",
+  "expect": [
+   "install_failed"
+  ]
+ },
+ {
+  "text": "Windows 11 Taskbar disappears when switching between 1 monitor and 2 monitors, and switching primary monitors",
+  "year": 2023,
+  "views": 3313,
+  "source": "https://superuser.com/questions/1782698/windows-11-taskbar-disappears-when-switching-between-1-monitor-and-2-monitors-a",
+  "expect": [
+   "system_files",
+   "multi_monitor"
+  ]
+ },
+ {
+  "text": "Ping works fine, but no Internet connection in browser",
+  "year": 2017,
+  "views": 252009,
+  "source": "https://superuser.com/questions/1211083/ping-works-fine-but-no-internet-connection-in-browser",
+  "expect": [
+   "no_internet"
+  ]
+ },
+ {
+  "text": "Can't connect to VPN on Windows 10",
+  "year": 2017,
+  "views": 249133,
+  "source": "https://superuser.com/questions/1180952/cant-connect-to-vpn-on-windows-10",
+  "expect": [
+   "vpn_problem"
+  ]
+ },
+ {
+  "text": "How long can I use Windows 10 without activation?",
+  "year": 2016,
+  "views": 244109,
+  "source": "https://superuser.com/questions/1024274/how-long-can-i-use-windows-10-without-activation",
+  "expect": [
+   "activation"
+  ]
+ },
+ {
+  "text": "Mouse pointer moving on arrow keys pressed in Windows?",
+  "year": 2019,
+  "views": 213727,
+  "source": "https://superuser.com/questions/1467313/mouse-pointer-moving-on-arrow-keys-pressed-in-windows",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Can't delete empty folder because it is used",
+  "year": 2018,
+  "views": 210012,
+  "source": "https://superuser.com/questions/1333118/cant-delete-empty-folder-because-it-is-used",
+  "expect": [
+   "file_locked"
+  ]
+ },
+ {
+  "text": "HP Scanjet Pro 3000 S3 stops working after reboot on Windows 11 24H2 - persistent issue since December",
+  "year": 2025,
+  "views": 4909,
+  "source": "https://superuser.com/questions/1879473/hp-scanjet-pro-3000-s3-stops-working-after-reboot-on-windows-11-24h2-persisten",
+  "expect": [
+   "printer_problem"
+  ]
+ },
+ {
+  "text": "Why didn't BitLocker ask for recovery key after a motherboard change following failed BIOS update?",
+  "year": 2025,
+  "views": 2072,
+  "source": "https://superuser.com/questions/1881571/why-didnt-bitlocker-ask-for-recovery-key-after-a-motherboard-change-following-f",
+  "expect": [
+   "bitlocker_key"
+  ]
+ },
+ {
+  "text": "Windows 10 deletes lots of tiny files super slowly. Can anything be done to speed it up?",
+  "year": 2019,
+  "views": 94544,
+  "source": "https://superuser.com/questions/1485083/windows-10-deletes-lots-of-tiny-files-super-slowly-can-anything-be-done-to-spee",
+  "expect": [
+   "explorer_slow",
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "Windows 10 Media Creation Tool \"We can't find a USB flash drive\"",
+  "year": 2015,
+  "views": 266164,
+  "source": "https://superuser.com/questions/957228/windows-10-media-creation-tool-we-cant-find-a-usb-flash-drive",
+  "expect": [
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "Windows 8.1 stuck on \"Checking for updates...\"",
+  "year": 2015,
+  "views": 200259,
+  "source": "https://superuser.com/questions/922261/windows-8-1-stuck-on-checking-for-updates",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "How to prevent Google Chrome from keeping computer awake?",
+  "year": 2016,
+  "views": 56870,
+  "source": "https://superuser.com/questions/1161596/how-to-prevent-google-chrome-from-keeping-computer-awake",
+  "expect": [
+   "wont_sleep"
+  ]
+ },
+ {
+  "text": "Bluetooth microphone hangs/crashes audio services after Win11 upgrade",
+  "year": 2021,
+  "views": 3993,
+  "source": "https://superuser.com/questions/1669493/bluetooth-microphone-hangs-crashes-audio-services-after-win11-upgrade",
+  "expect": [
+   "bluetooth_problem",
+   "mic_not_working"
+  ]
+ },
+ {
+  "text": "get windows 10 after upgrade my start menu does not open",
+  "year": 2015,
+  "source": "https://www.computerworld.com/article/1667634/how-to-fix-five-windows-10-headaches-2.html",
+  "expect": [
+   "system_files"
+  ]
+ },
+ {
+  "text": "my computer has a virus and many pop ups",
+  "year": 2015,
+  "source": "https://www.mactech.com/2015/02/18/rescuecom-lists-common-computer-problems-in-computer-repair-report/",
+  "expect": [
+   "virus_suspected",
+   "popups"
+  ]
+ },
+ {
+  "text": "my computer is very slow",
+  "year": 2015,
+  "source": "https://www.mactech.com/2015/02/18/rescuecom-lists-common-computer-problems-in-computer-repair-report/",
+  "expect": [
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "laptop will not turn on",
+  "year": 2017,
+  "source": "https://prnewswire.com/news-releases/2017-rescuecom-computer-repair-report-reveals-top-problems-and-tips-to-handle-them-300433294.html",
+  "expect": [
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "i forgot my password",
+  "year": 2017,
+  "source": "https://prnewswire.com/news-releases/2017-rescuecom-computer-repair-report-reveals-top-problems-and-tips-to-handle-them-300433294.html",
+  "expect": [
+   "forgot_password"
+  ]
+ },
+ {
+  "text": "automatic repair loop startup repair couldn't repair your pc",
+  "year": 2017,
+  "source": "https://socialblade.com/youtube/handle/diypcrepairs/videos",
+  "expect": [
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "laptop just turns on again straight away after shutdown",
+  "year": 2017,
+  "source": "https://forums.windowscentral.com/threads/laptop-refuses-to-shut-down-after-windows-update-on-12-01-2017.449782/",
+  "expect": [
+   "shutdown_problem"
+  ]
+ },
+ {
+  "text": "you need to format the disk in drive before you can use it",
+  "year": 2018,
+  "source": "https://www.easeus.com/usb-recovery/usb-not-formatted.html",
+  "expect": [
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "usb drive not recognized",
+  "year": 2018,
+  "source": "https://www.cleverfiles.com/how/usb-drive-not-recognized-fix-recover.html",
+  "expect": [
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "files in documents disappeared after windows update",
+  "year": 2020,
+  "source": "https://techradar.com/news/this-windows-10-update-fail-is-the-most-serious-yet-heres-what-you-need-to-do",
+  "expect": [
+   "files_lost"
+  ]
+ },
+ {
+  "text": "printer stopped working after update",
+  "year": 2021,
+  "source": "https://www.ghacks.net/2021/10/20/kb5006670-for-windows-10-is-having-quite-a-few-issues-some-unconfirmed/",
+  "expect": [
+   "printer_problem"
+  ]
+ },
+ {
+  "text": "something happened and your pin isn't available",
+  "year": 2021,
+  "source": "https://techcommunity.microsoft.com/discussions/windows10space/something-happened-and-your-pin-isnt-available/2702149/replies/2706395",
+  "expect": [
+   "pin_problem"
+  ]
+ },
+ {
+  "text": "low fps and stuttering in games",
+  "year": 2022,
+  "source": "https://appuals.com/fix-low-fps-while-gaming-windows-11",
+  "expect": [
+   "game_performance"
+  ]
+ },
+ {
+  "text": "laptop wakes up by itself from sleep",
+  "year": 2022,
+  "source": "https://maketecheasier.com/fix-laptop-wont-sleep-when-lid-is-closed-issue",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "laptop won't sleep when lid is closed",
+  "year": 2022,
+  "source": "https://maketecheasier.com/fix-laptop-wont-sleep-when-lid-is-closed-issue",
+  "expect": [
+   "wont_sleep"
+  ]
+ },
+ {
+  "text": "wifi option disappeared from settings",
+  "year": 2024,
+  "source": "https://www.techradar.com/how-to/100-common-windows-10-problems/5",
+  "expect": [
+   "wifi_problem"
+  ]
+ },
+ {
+  "text": "blue screen crowdstrike boot loop",
+  "year": 2024,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-22h2",
+  "expect": [
+   "bsod"
+  ]
+ },
+ {
+  "text": "battery drains while sleeping",
+  "year": 2025,
+  "source": "https://www.pcworld.com/article/803355/windows-11-ruin-laptop-fixes.html",
+  "expect": [
+   "battery_drain"
+  ]
+ },
+ {
+  "text": "asking for bitlocker recovery key after update",
+  "year": 2025,
+  "source": "https://computerworld.com/article/4245913/5-big-windows-headaches-and-how-to-fix-them.html",
+  "expect": [
+   "bitlocker_key"
+  ]
+ },
+ {
+  "text": "onedrive took all my desktop files",
+  "year": 2025,
+  "source": "https://techcommunity.microsoft.com/discussions/windows11/windows-11-has-got-to-be-the-worst-operating-system-ive-ever-used-in-my-life/4468894",
+  "expect": [
+   "onedrive_problem",
+   "files_lost"
+  ]
+ },
+ {
+  "text": "December 2026 security update might fail with error 0x800f081f",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2",
+  "expect": [
+   "update_failed"
+  ]
+ },
+ {
+  "text": "Devices might experience a black screen or desktop loading issues after sign-in",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2",
+  "expect": [
+   "black_screen"
+  ]
+ },
+ {
+  "text": "Some devices might fail to shut down or hibernate",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2",
+  "expect": [
+   "shutdown_problem"
+  ]
+ },
+ {
+  "text": "USB audio devices might fail to start or produce no sound",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-10-22h2",
+  "expect": [
+   "no_sound"
+  ]
+ },
+ {
+  "text": "Desktop background settings are lost or reset on some devices",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+  "expect": [
+   "desktop_background"
+  ]
+ },
+ {
+  "text": "Some games become unresponsive when certain drivers are present",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+  "expect": [
+   "game_performance",
+   "app_not_responding"
+  ]
+ },
+ {
+  "text": "Bluetooth hands-free calling might fail after installing Windows updates",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Microsoft Teams and Outlook might fail to launch",
+  "year": 2026,
+  "source": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+  "expect": [
+   "app_wont_open"
+  ]
+ }
+]

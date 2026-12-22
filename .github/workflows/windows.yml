@@ -1,0 +1,73 @@
+name: Windows build and real-system check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (all)
+        run: python -W error::ResourceWarning -m unittest discover -s tests -t . -v
+
+      - name: PowerShell script tests (parse, C# compile, stubbed runtime)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $env:AICD_PWSH = (Get-Command pwsh).Source
+          python -m unittest tests.test_powershell tests.test_ps_runtime -v
+
+      - name: Real read-only diagnosis on this Windows machine
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ci-output | Out-Null
+          $env:AICD_DATA_DIR = "$PWD\ci-output\data"
+          python -m aicd --list            *> ci-output\list.txt
+          python -m aicd --health          *> ci-output\health.txt
+          python -m aicd --diagnose ""     *> ci-output\full-checkup.txt
+          python -m aicd --diagnose "no sound"            *> ci-output\no-sound.txt
+          python -m aicd --diagnose "internet not working" *> ci-output\network.txt
+          python -m aicd --diagnose "pc is slow"          *> ci-output\slow.txt
+          Get-Content ci-output\full-checkup.txt
+
+      - name: Upload diagnosis output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-windows-diagnosis
+          path: ci-output
+
+      - name: Build Windows executable
+        run: |
+          python -m pip install "pyinstaller>=6.0"
+          pyinstaller --noconfirm --clean AIComputerDoctor.spec
+          python -c "import aicd; print(aicd.__version__)" | Out-File -Encoding ascii dist\AIComputerDoctor\version.txt
+          New-Item -ItemType Directory -Force dist\AIComputerDoctor\recovery | Out-Null
+          Copy-Item tools\make_recovery_usb.ps1 dist\AIComputerDoctor\recovery\
+          Compress-Archive -Path dist\AIComputerDoctor -DestinationPath dist\AIComputerDoctor-windows.zip -Force
+        shell: pwsh
+
+      - name: Smoke-test the executable
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\AIComputerDoctor\AIComputerDoctor.exe -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "The application exited during start-up (code $($p.ExitCode))." }
+          Stop-Process -Id $p.Id
+          if (-not (Test-Path dist\AIComputerDoctor\AIComputerDoctorPE.exe)) { throw "The recovery program was not built." }
+          "8" | & dist\AIComputerDoctor\AIComputerDoctorPE.exe
+          if ($LASTEXITCODE -ne 0) { throw "The recovery program failed (code $LASTEXITCODE)." }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIComputerDoctor-windows
+          path: dist/AIComputerDoctor-windows.zip

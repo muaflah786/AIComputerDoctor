@@ -1,0 +1,2101 @@
+{
+ "version": 1,
+ "categories": {
+  "audio": "Sound and microphones",
+  "network": "Internet and networking",
+  "bluetooth": "Bluetooth",
+  "drivers": "Drivers and hardware",
+  "performance": "Speed and performance",
+  "power": "Heat, power and battery",
+  "display": "Display and graphics",
+  "system": "Windows stability and startup",
+  "update": "Windows Update",
+  "apps": "Applications",
+  "storage": "Storage and disks",
+  "security": "Security",
+  "input": "Keyboard, mouse and touchpad",
+  "recovery": "Lost files and recovery",
+  "printer": "Printers and printing",
+  "camera": "Webcam and camera",
+  "regional": "Clock, keyboard language and search",
+  "browser": "Browser pop-ups and hijacks",
+  "hardware": "Hardware (processor, memory, graphics)",
+  "signin": "Sign-in, PIN and passwords",
+  "external": "USB drives and phones",
+  "desktop": "Desktop, File Explorer and default apps",
+  "gaming": "Games",
+  "cloud": "OneDrive"
+ },
+ "synonyms": {
+  "wifi": [
+   "wi-fi",
+   "wi fi",
+   "wireless",
+   "wlan",
+   "wify",
+   "wiifi",
+   "router"
+  ],
+  "internet": [
+   "online",
+   "web",
+   "connection",
+   "connectivity",
+   "websites",
+   "website",
+   "browser",
+   "browsing",
+   "net",
+   "internt",
+   "intenet",
+   "interent"
+  ],
+  "sound": [
+   "audio",
+   "speaker",
+   "speakers",
+   "volume",
+   "noise",
+   "music",
+   "hear",
+   "sounds"
+  ],
+  "microphone": [
+   "mic",
+   "mike",
+   "microphon",
+   "recording",
+   "voice"
+  ],
+  "headphones": [
+   "headset",
+   "earphones",
+   "earbuds",
+   "headphone",
+   "airpods",
+   "jack"
+  ],
+  "slow": [
+   "sluggish",
+   "lag",
+   "lagging",
+   "laggy",
+   "lags",
+   "slowly",
+   "slower",
+   "slowness",
+   "takes forever",
+   "crawl",
+   "unresponsive"
+  ],
+  "freeze": [
+   "freezes",
+   "freezing",
+   "frozen",
+   "hang",
+   "hangs",
+   "hanging",
+   "stuck",
+   "stutter",
+   "stuttering"
+  ],
+  "crash": [
+   "crashes",
+   "crashing",
+   "crashed",
+   "closes",
+   "quits",
+   "shuts"
+  ],
+  "bsod": [
+   "blue screen",
+   "bluescreen",
+   "blue screen of death",
+   "stop code",
+   "bugcheck",
+   "bug check",
+   "screen blue",
+   "blue colour screen",
+   "blue color screen"
+  ],
+  "screen": [
+   "display",
+   "monitor",
+   "monitors",
+   "screens"
+  ],
+  "colour": [
+   "color",
+   "colours",
+   "colors",
+   "tint",
+   "tinted",
+   "inverted",
+   "grayscale",
+   "greyscale",
+   "black and white",
+   "yellow",
+   "washed"
+  ],
+  "start": [
+   "boot",
+   "booting",
+   "startup",
+   "start up",
+   "turn on",
+   "power on"
+  ],
+  "hot": [
+   "overheating",
+   "overheat",
+   "overheats",
+   "heat",
+   "heating",
+   "temperature",
+   "warm",
+   "burning",
+   "fan",
+   "fans",
+   "noisy"
+  ],
+  "disk": [
+   "drive",
+   "hard drive",
+   "hdd",
+   "ssd",
+   "storage",
+   "hard disk",
+   "c drive"
+  ],
+  "full": [
+   "no space",
+   "out of space",
+   "low space",
+   "space",
+   "running out"
+  ],
+  "update": [
+   "updates",
+   "updating",
+   "windows update",
+   "upgrade",
+   "patch"
+  ],
+  "app": [
+   "apps",
+   "application",
+   "applications",
+   "program",
+   "programs",
+   "software",
+   "game",
+   "games",
+   "exe"
+  ],
+  "virus": [
+   "malware",
+   "hacked",
+   "infected",
+   "trojan",
+   "spyware",
+   "adware",
+   "ransomware",
+   "suspicious",
+   "popups",
+   "pop-ups",
+   "pop ups",
+   "virur",
+   "viras",
+   "vairus",
+   "virous",
+   "virues",
+   "viruses",
+   "virsu"
+  ],
+  "keyboard": [
+   "keys",
+   "typing",
+   "keyboards",
+   "key"
+  ],
+  "mouse": [
+   "cursor",
+   "pointer",
+   "clicking",
+   "click",
+   "mice"
+  ],
+  "touchpad": [
+   "trackpad",
+   "track pad",
+   "touch pad"
+  ],
+  "driver": [
+   "drivers"
+  ],
+  "bluetooth": [
+   "blue tooth",
+   "bluetoth",
+   "bt"
+  ],
+  "battery": [
+   "charge",
+   "charging",
+   "drains",
+   "draining",
+   "drain"
+  ],
+  "resolution": [
+   "blurry",
+   "stretched",
+   "fuzzy",
+   "big icons",
+   "too big",
+   "too small",
+   "scaling"
+  ],
+  "printer": [
+   "printing",
+   "print",
+   "scanner"
+  ],
+  "usb": [
+   "usb",
+   "flash drive",
+   "pendrive",
+   "pen drive",
+   "thumb drive",
+   "external drive",
+   "port"
+  ],
+  "camera": [
+   "webcam",
+   "cam"
+  ],
+  "restart": [
+   "restarts",
+   "reboots",
+   "reboot",
+   "rebooting",
+   "restarting",
+   "shuts down",
+   "shutdown",
+   "turns off"
+  ]
+ },
+ "symptoms": [
+  {
+   "id": "no_sound",
+   "category": "audio",
+   "phrases": [
+    "no sound",
+    "sound not working",
+    "cannot hear",
+    "can not hear",
+    "sound stopped",
+    "sound muted",
+    "no audio",
+    "silent",
+    "sound gone",
+    "sound does not work",
+    "speaker not working",
+    "volume not working",
+    "no volume"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "mic_not_working",
+   "category": "audio",
+   "phrases": [
+    "microphone not working",
+    "microphone",
+    "cannot hear me",
+    "can not hear me",
+    "nobody can hear me",
+    "people can not hear me",
+    "microphone not detected",
+    "microphone muted"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "headphones_not_detected",
+   "category": "audio",
+   "phrases": [
+    "headphones not detected",
+    "headphones not working",
+    "headphones",
+    "sound from speakers not headphones"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "wrong_audio_device",
+   "category": "audio",
+   "phrases": [
+    "wrong device",
+    "wrong speaker",
+    "playback device",
+    "sound comes from wrong",
+    "output device",
+    "default device",
+    "hdmi sound",
+    "tv sound"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "audio_quality",
+   "category": "audio",
+   "phrases": [
+    "crackling",
+    "distorted sound",
+    "sound crackles",
+    "static",
+    "sound cuts out",
+    "echo",
+    "buzzing",
+    "low sound",
+    "volume jumps",
+    "sound too low",
+    "volume randomly",
+    "sound too quiet"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "no_internet",
+   "category": "network",
+   "phrases": [
+    "no internet",
+    "internet not working",
+    "internet",
+    "offline",
+    "no connection",
+    "internet stopped",
+    "websites not loading",
+    "page not loading",
+    "lost connection",
+    "connection drops",
+    "internet disconnected",
+    "internet keeps disconnecting"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "wifi_problem",
+   "category": "network",
+   "phrases": [
+    "wifi",
+    "wifi not working",
+    "wifi not connecting",
+    "wifi disconnects",
+    "wifi keeps dropping",
+    "no wifi",
+    "wifi not showing",
+    "wifi missing",
+    "cannot see wifi",
+    "wifi option missing"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "ethernet_problem",
+   "category": "network",
+   "phrases": [
+    "ethernet",
+    "cable",
+    "lan",
+    "wired",
+    "network cable unplugged"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "dns_error",
+   "category": "network",
+   "phrases": [
+    "dns",
+    "dns probe",
+    "server not found",
+    "dns server not responding",
+    "name not resolved",
+    "dns_probe_finished"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "limited_connectivity",
+   "category": "network",
+   "phrases": [
+    "limited",
+    "no internet secured",
+    "connected but no internet",
+    "unidentified network",
+    "ip address",
+    "ip configuration",
+    "default gateway"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "slow_internet",
+   "category": "network",
+   "phrases": [
+    "slow internet",
+    "internet slow",
+    "slow download",
+    "high ping",
+    "lag online"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "bluetooth_problem",
+   "category": "bluetooth",
+   "phrases": [
+    "bluetooth",
+    "bluetooth not working",
+    "bluetooth not connecting",
+    "bluetooth missing",
+    "cannot pair",
+    "pairing",
+    "bluetooth headphones",
+    "bluetooth keyboard",
+    "bluetooth mouse",
+    "bluetooth option missing"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "driver_problem",
+   "category": "drivers",
+   "phrases": [
+    "driver",
+    "driver error",
+    "driver problem",
+    "driver missing",
+    "outdated driver",
+    "device manager",
+    "yellow exclamation",
+    "code 43",
+    "code 10",
+    "code 28",
+    "unknown device"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "device_not_detected",
+   "category": "drivers",
+   "phrases": [
+    "not detected",
+    "not recognized",
+    "not recognised",
+    "not showing up",
+    "device not found",
+    "usb not working",
+    "usb",
+    "printer",
+    "camera",
+    "camera not working",
+    "plugged in nothing happens",
+    "device stopped working"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "slow_pc",
+   "category": "performance",
+   "phrases": [
+    "slow",
+    "very slow",
+    "slow computer",
+    "pc slow",
+    "laptop slow",
+    "computer slow",
+    "takes long",
+    "performance",
+    "running slow",
+    "sluggish"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "high_cpu",
+   "category": "performance",
+   "phrases": [
+    "high cpu",
+    "cpu 100",
+    "cpu usage",
+    "processor usage",
+    "cpu high",
+    "cpu 100%",
+    "cpu constantly 100%"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "high_memory",
+   "category": "performance",
+   "phrases": [
+    "memory",
+    "ram",
+    "out of memory",
+    "high memory",
+    "memory usage",
+    "ram usage",
+    "low memory"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "high_disk",
+   "category": "performance",
+   "phrases": [
+    "disk 100",
+    "disk usage",
+    "high disk",
+    "disk usage 100",
+    "disk at 100",
+    "disk 100%",
+    "disk usage 100%",
+    "disk i o 100%",
+    "disk always 100"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "freezing",
+   "category": "performance",
+   "phrases": [
+    "freeze",
+    "not responding",
+    "computer freeze",
+    "everything freeze",
+    "hang"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "slow_startup",
+   "category": "performance",
+   "phrases": [
+    "slow start",
+    "takes long to start",
+    "start slow",
+    "boot slow",
+    "slow boot",
+    "long time to start",
+    "startup programs",
+    "slow login"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "overheating",
+   "category": "power",
+   "phrases": [
+    "hot",
+    "very hot",
+    "fan loud",
+    "fan always",
+    "too hot",
+    "thermal",
+    "throttling"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "battery_drain",
+   "category": "power",
+   "phrases": [
+    "battery",
+    "battery drain",
+    "battery dies",
+    "battery not charging",
+    "battery life",
+    "power plan",
+    "power saver"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "wrong_resolution",
+   "category": "display",
+   "phrases": [
+    "resolution",
+    "wrong resolution",
+    "screen stretched",
+    "everything big",
+    "text blurry",
+    "display small"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "display_colours",
+   "category": "display",
+   "phrases": [
+    "colour",
+    "strange colour",
+    "wrong colour",
+    "screen colour",
+    "colour weird",
+    "screen black and white",
+    "inverted colour",
+    "night light",
+    "high contrast"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "display_flicker",
+   "category": "display",
+   "phrases": [
+    "flicker",
+    "flickering",
+    "screen flicker",
+    "screen flashes",
+    "artifacts",
+    "glitch",
+    "lines on screen",
+    "screen tearing",
+    "refresh rate"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "multi_monitor",
+   "category": "display",
+   "phrases": [
+    "second screen",
+    "second monitor",
+    "external monitor",
+    "dual monitor",
+    "two monitors",
+    "projector",
+    "hdmi",
+    "extend",
+    "duplicate",
+    "monitor not detected"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "graphics_driver",
+   "category": "display",
+   "phrases": [
+    "graphics",
+    "gpu",
+    "graphics card",
+    "nvidia",
+    "amd radeon",
+    "intel graphics",
+    "video driver",
+    "display driver",
+    "display driver stopped"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "black_screen",
+   "category": "display",
+   "phrases": [
+    "black screen",
+    "screen black",
+    "no display",
+    "screen goes black",
+    "blank screen",
+    "no signal"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "bsod",
+   "category": "system",
+   "phrases": [
+    "bsod",
+    "blue screen",
+    "stop code",
+    "your pc ran into a problem",
+    "memory management",
+    "irql",
+    "critical process died",
+    "page fault",
+    "whea",
+    "inaccessible boot device",
+    "kernel security check",
+    "whea uncorrectable"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "random_restart",
+   "category": "system",
+   "phrases": [
+    "restart",
+    "restarts by itself",
+    "random restart",
+    "shuts down randomly",
+    "turns off by itself",
+    "unexpected shutdown",
+    "windows crash",
+    "computer crash",
+    "pc crash",
+    "system crash",
+    "windows crashing",
+    "computer crashing",
+    "windows keeps crashing"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "boot_problem",
+   "category": "system",
+   "phrases": [
+    "start",
+    "will not start",
+    "does not start",
+    "boot loop",
+    "automatic repair",
+    "stuck on loading",
+    "stuck restarting",
+    "startup repair",
+    "not start",
+    "not turning on",
+    "not turn on",
+    "not boot",
+    "no display when switch on",
+    "preparing automatic repair",
+    "no bootable device",
+    "boot device not found",
+    "operating system not found",
+    "inaccessible boot device"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "system_files",
+   "category": "system",
+   "phrases": [
+    "corrupt",
+    "corrupted",
+    "system files",
+    "sfc",
+    "dism",
+    "missing file",
+    "windows broken",
+    "settings not opening",
+    "start menu not working",
+    "taskbar not working",
+    "search not working",
+    "explorer crash",
+    "file explorer",
+    "taskbar disappeared",
+    "taskbar missing",
+    "taskbar icons",
+    "start menu not open",
+    "taskbar frozen"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "service_error",
+   "category": "system",
+   "phrases": [
+    "service",
+    "service not running",
+    "service failed",
+    "services"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "update_failed",
+   "category": "update",
+   "phrases": [
+    "update",
+    "update failed",
+    "update error",
+    "update stuck",
+    "update not installing",
+    "update download",
+    "0x800",
+    "pending restart",
+    "cannot update"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "app_wont_open",
+   "category": "apps",
+   "phrases": [
+    "app",
+    "app will not open",
+    "app not opening",
+    "app does not open",
+    "cannot open",
+    "does not launch",
+    "nothing happens when i click",
+    "not opening",
+    "will not open",
+    "won't open",
+    "not launching",
+    "outlook not opening",
+    "word not opening",
+    "office not opening",
+    "photos not opening",
+    "remote procedure call failed",
+    "fail launch",
+    "not launch",
+    "fail open",
+    "outlook teams fail"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "app_crash",
+   "category": "apps",
+   "phrases": [
+    "app crash",
+    "keeps crashing",
+    "app closes",
+    "app closing",
+    "game crash",
+    "crash",
+    "stopped working",
+    "has stopped"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "app_not_responding",
+   "category": "apps",
+   "phrases": [
+    "app not responding",
+    "program not responding",
+    "app freeze",
+    "app hang"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "install_failed",
+   "category": "apps",
+   "phrases": [
+    "install",
+    "cannot install",
+    "install failed",
+    "installation",
+    "installer",
+    "setup failed",
+    "msi",
+    "uninstall",
+    "not install"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "missing_dll",
+   "category": "apps",
+   "phrases": [
+    "dll",
+    "missing dll",
+    "vcruntime",
+    "msvcp",
+    "dotnet",
+    "runtime",
+    "side by side",
+    "0xc000007b",
+    "dependency",
+    "net framework"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "store_problem",
+   "category": "apps",
+   "phrases": [
+    "microsoft store",
+    "store",
+    "store not working",
+    "store app",
+    "store slow"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "disk_full",
+   "category": "storage",
+   "phrases": [
+    "is full",
+    "almost full",
+    "disk full",
+    "storage full",
+    "low disk",
+    "not enough space",
+    "free space",
+    "running out of space",
+    "temp files",
+    "junk",
+    "clean up",
+    "cleanup",
+    "c drive full",
+    "used storage unknown",
+    "drive filling up",
+    "low disk space",
+    "cannot account storage"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "disk_errors",
+   "category": "storage",
+   "phrases": [
+    "disk error",
+    "drive error",
+    "bad sector",
+    "chkdsk",
+    "file system",
+    "corrupt files",
+    "clicking noise",
+    "drive failing",
+    "smart",
+    "disk health",
+    "disk dying",
+    "disk",
+    "disk behaving strange",
+    "disk slow",
+    "disk problem"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "virus_suspected",
+   "category": "security",
+   "phrases": [
+    "virus",
+    "malware",
+    "hacked",
+    "popups",
+    "suspicious process",
+    "infected",
+    "strange program",
+    "browser hijacked"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "defender_problem",
+   "category": "security",
+   "phrases": [
+    "defender",
+    "antivirus",
+    "windows security",
+    "protection off",
+    "real time protection",
+    "virus protection"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "firewall_problem",
+   "category": "security",
+   "phrases": [
+    "firewall",
+    "firewall off",
+    "blocked by firewall"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "keyboard_problem",
+   "category": "input",
+   "phrases": [
+    "keyboard",
+    "keyboard not working",
+    "keys not working",
+    "typing not working",
+    "keys do not respond",
+    "keyboard delay",
+    "keys stuck",
+    "filter keys",
+    "sticky keys",
+    "typing wrong characters",
+    "altgr",
+    "caps lock stuck"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "mouse_problem",
+   "category": "input",
+   "phrases": [
+    "mouse",
+    "mouse not working",
+    "cursor not moving",
+    "mouse lag",
+    "cursor disappeared",
+    "clicking does not work",
+    "touchpad",
+    "touchpad not working",
+    "cursor jumps",
+    "mouse pointer",
+    "scroll wheel"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "files_lost",
+   "category": "recovery",
+   "weight": 3,
+   "phrases": [
+    "lost files",
+    "lost my files",
+    "files missing",
+    "missing files",
+    "file missing",
+    "files disappeared",
+    "files are gone",
+    "files gone",
+    "data lost",
+    "lost data",
+    "lost my data",
+    "data gone",
+    "data is gone",
+    "restore data",
+    "recover data",
+    "recover files",
+    "restore files",
+    "recover file",
+    "restore file",
+    "get back files",
+    "get my files back",
+    "deleted by mistake",
+    "accidentally deleted",
+    "deleted file",
+    "deleted files",
+    "deleted photos",
+    "photos gone",
+    "photos disappeared",
+    "documents gone",
+    "documents disappeared",
+    "document disappeared",
+    "lost documents",
+    "lost photos",
+    "folder disappeared",
+    "folder missing",
+    "file corrupted after crash",
+    "empty file",
+    "undelete",
+    "recycle bin",
+    "desktop files disappeared",
+    "formatted by mistake"
+   ]
+  },
+  {
+   "id": "unsaved_work",
+   "category": "recovery",
+   "weight": 3,
+   "phrases": [
+    "not saved",
+    "didnt save",
+    "did not save",
+    "unsaved",
+    "forgot to save",
+    "lost my work",
+    "work lost",
+    "lost work",
+    "word crashed",
+    "excel crashed",
+    "powerpoint crashed",
+    "document not saved",
+    "closed without saving",
+    "autorecover",
+    "recover document",
+    "recover word"
+   ]
+  },
+  {
+   "id": "undo_recent_change",
+   "category": "recovery",
+   "weight": 3,
+   "phrases": [
+    "system restore",
+    "restore point",
+    "go back to yesterday",
+    "go back to how it was",
+    "undo changes",
+    "undo update",
+    "roll back",
+    "rollback windows",
+    "since the update",
+    "after the update",
+    "after update",
+    "after installing",
+    "since installing",
+    "restore windows",
+    "previous state",
+    "worked yesterday"
+   ]
+  },
+  {
+   "id": "brightness_stuck",
+   "category": "display",
+   "weight": 3,
+   "phrases": [
+    "brightness",
+    "brightness not working",
+    "brightness stuck",
+    "cannot change brightness",
+    "cant change brightness",
+    "brightness not changing",
+    "brightness slider",
+    "brightness keys",
+    "brightness button",
+    "screen too dark",
+    "screen too bright",
+    "screen dim",
+    "screen is dim",
+    "not dimming",
+    "wont dim",
+    "cannot dim",
+    "cant dim",
+    "dim screen",
+    "not brightening",
+    "brighten",
+    "brightness missing",
+    "brightness greyed out",
+    "not adjust brightness",
+    "not change brightness"
+   ]
+  },
+  {
+   "id": "brightness_changes",
+   "category": "display",
+   "weight": 3,
+   "phrases": [
+    "brightness changes by itself",
+    "brightness keeps changing",
+    "screen keeps dimming",
+    "screen dims by itself",
+    "auto brightness",
+    "adaptive brightness",
+    "brightness goes up and down",
+    "brightness randomly changes",
+    "screen gets darker by itself"
+   ]
+  },
+  {
+   "id": "brightness_no_effect",
+   "category": "display",
+   "weight": 4,
+   "phrases": [
+    "brightness level changes but screen does not",
+    "slider moves but brightness does not change",
+    "adjust brightness but nothing happens",
+    "adjust the level but not change",
+    "adjust the level but it not change",
+    "brightness bar changes but screen stays",
+    "brightness slider does nothing",
+    "brightness changes but screen same",
+    "brightness does not change the screen",
+    "level changes but not brightness",
+    "adjust brightness no change",
+    "brightness not changing the screen",
+    "adjust brightness nothing happens",
+    "move brightness slider screen not change"
+   ]
+  },
+  {
+   "id": "printer_problem",
+   "category": "printer",
+   "weight": 4,
+   "phrases": [
+    "printer not working",
+    "cannot print",
+    "can not print",
+    "printer offline",
+    "printer not printing",
+    "print not working",
+    "printer is offline",
+    "printer not found",
+    "printer not detected",
+    "printing problem",
+    "printer error",
+    "printer does not print",
+    "not printing",
+    "printer",
+    "print",
+    "scanjet",
+    "paper jam"
+   ]
+  },
+  {
+   "id": "print_stuck",
+   "category": "printer",
+   "weight": 4,
+   "phrases": [
+    "print job stuck",
+    "print queue stuck",
+    "documents stuck in queue",
+    "printing stuck",
+    "stuck in print queue",
+    "print queue",
+    "pending print",
+    "print spooler",
+    "spooler"
+   ]
+  },
+  {
+   "id": "camera_problem",
+   "category": "camera",
+   "weight": 4,
+   "phrases": [
+    "camera not working",
+    "webcam not working",
+    "camera black",
+    "black camera",
+    "no camera",
+    "camera not found",
+    "camera not detected",
+    "cannot see me",
+    "can not see me",
+    "video not showing in zoom",
+    "camera in teams",
+    "camera in zoom",
+    "webcam",
+    "camera",
+    "cam not working"
+   ]
+  },
+  {
+   "id": "wrong_time",
+   "category": "regional",
+   "weight": 4,
+   "phrases": [
+    "wrong time",
+    "time is wrong",
+    "clock is wrong",
+    "wrong clock",
+    "clock wrong",
+    "wrong date",
+    "date is wrong",
+    "time not correct",
+    "time keeps changing",
+    "clock behind",
+    "clock ahead",
+    "your clock is ahead",
+    "your clock is behind",
+    "time zone wrong",
+    "clock",
+    "time"
+   ]
+  },
+  {
+   "id": "keyboard_wrong_letters",
+   "category": "regional",
+   "weight": 4,
+   "phrases": [
+    "typing wrong letters",
+    "wrong letters",
+    "wrong characters",
+    "keyboard types wrong",
+    "keys type wrong",
+    "at sign wrong",
+    "@ and \" swapped",
+    "y and z swapped",
+    "keyboard language changed",
+    "keyboard layout changed",
+    "typing different letters",
+    "symbols wrong",
+    "keyboard typing wrong"
+   ]
+  },
+  {
+   "id": "search_not_working",
+   "category": "regional",
+   "weight": 4,
+   "phrases": [
+    "search not working",
+    "windows search not working",
+    "start menu search not working",
+    "search shows nothing",
+    "cannot find files in search",
+    "search bar not working",
+    "search box not working",
+    "search is blank",
+    "can not type in search",
+    "cannot type in search",
+    "search"
+   ]
+  },
+  {
+   "id": "browser_hijacked",
+   "category": "browser",
+   "weight": 4,
+   "phrases": [
+    "homepage changed",
+    "home page changed",
+    "search engine changed",
+    "browser hijacked",
+    "chrome opens a different page",
+    "browser opens ads",
+    "unwanted toolbar",
+    "unwanted extension",
+    "new tab changed",
+    "yahoo search",
+    "bing keeps coming",
+    "browser redirect",
+    "redirects to other site",
+    "strange search engine"
+   ]
+  },
+  {
+   "id": "popups",
+   "category": "browser",
+   "weight": 4,
+   "phrases": [
+    "pop ups",
+    "popups",
+    "pop-ups",
+    "popup ads",
+    "ads in the corner",
+    "notifications from websites",
+    "virus alert popup",
+    "fake virus warning",
+    "adverts keep appearing",
+    "ads keep coming",
+    "spam notifications",
+    "annoying ads",
+    "ads desktop",
+    "microsoft support number"
+   ]
+  },
+  {
+   "id": "hardware_problem",
+   "category": "hardware",
+   "weight": 4,
+   "phrases": [
+    "hardware problem",
+    "hardware issue",
+    "hardware fault",
+    "hardware failure",
+    "faulty hardware",
+    "broken hardware",
+    "ram problem",
+    "ram faulty",
+    "bad ram",
+    "memory problem",
+    "memory error",
+    "faulty memory",
+    "memory test",
+    "test hardware",
+    "is my hardware ok",
+    "whea",
+    "graphics card problem",
+    "gpu problem",
+    "gpu failing",
+    "processor problem",
+    "cpu problem",
+    "motherboard",
+    "bios",
+    "what is inside my computer",
+    "computer specs",
+    "my specs",
+    "system specs",
+    "hardware test",
+    "test my hardware",
+    "diagnose hardware"
+   ]
+  },
+  {
+   "id": "pin_problem",
+   "category": "signin",
+   "phrases": [
+    "pin not available",
+    "pin not working",
+    "pin",
+    "forgot pin",
+    "pin does not work",
+    "windows hello",
+    "fingerprint not working",
+    "face not recognized"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "forgot_password",
+   "category": "signin",
+   "phrases": [
+    "forgot password",
+    "password not accepted",
+    "password incorrect",
+    "reset password",
+    "locked out",
+    "cannot sign in",
+    "cannot log in",
+    "cannot login",
+    "lost password"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "bitlocker_key",
+   "category": "signin",
+   "phrases": [
+    "bitlocker",
+    "recovery key",
+    "device encryption",
+    "48 digit"
+   ],
+   "weight": 5
+  },
+  {
+   "id": "wrong_profile",
+   "category": "signin",
+   "phrases": [
+    "temporary profile",
+    "temp profile",
+    "only account never used",
+    "profile not loaded",
+    "user profile cannot be loaded",
+    "profile service failed"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "shutdown_problem",
+   "category": "power",
+   "phrases": [
+    "not shut down",
+    "not shutdown",
+    "shut down properly",
+    "fail to shut down",
+    "stuck shutting down",
+    "turns back on",
+    "not turn off",
+    "shutdown stuck",
+    "not power off",
+    "restarts instead shut down",
+    "turns on again"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "wont_sleep",
+   "category": "power",
+   "phrases": [
+    "not sleep",
+    "not go sleep",
+    "sleep not working",
+    "not hibernate",
+    "keeping computer awake"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "wakes_itself",
+   "category": "power",
+   "phrases": [
+    "wakes up",
+    "wake up by itself",
+    "waking from sleep",
+    "wake timers",
+    "turns on by itself",
+    "wakes from sleep",
+    "turn on itself"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "sleeps_too_soon",
+   "category": "power",
+   "phrases": [
+    "goes to sleep",
+    "keeps sleeping",
+    "going to sleep",
+    "auto logout inactivity"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "wont_wake",
+   "category": "power",
+   "phrases": [
+    "not wake",
+    "not wake up",
+    "stuck sleep",
+    "sleep black screen"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "usb_drive_problem",
+   "category": "external",
+   "phrases": [
+    "usb not recognized",
+    "usb not showing",
+    "usb drive",
+    "pendrive",
+    "pen drive",
+    "flash drive",
+    "external hard drive",
+    "external drive",
+    "memory card",
+    "sd card",
+    "format disk before use",
+    "need to format",
+    "write protected",
+    "usb not working",
+    "usb not detected",
+    "card reader"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "phone_not_detected",
+   "category": "external",
+   "phrases": [
+    "phone not detected",
+    "phone not showing",
+    "android device",
+    "iphone not detected",
+    "phone not connecting",
+    "mtp",
+    "phone not recognized",
+    "load android"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "desktop_icons",
+   "category": "desktop",
+   "phrases": [
+    "desktop icons",
+    "icons missing",
+    "icons gone",
+    "icons disappeared",
+    "blank icons",
+    "white icons",
+    "no thumbnails",
+    "thumbnails",
+    "desktop empty"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "explorer_slow",
+   "category": "desktop",
+   "phrases": [
+    "file explorer slow",
+    "explorer slow",
+    "slow context menu",
+    "right click slow",
+    "folder slow",
+    "file explorer not responding",
+    "explorer freezes",
+    "folders open slowly",
+    "delete slow"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "default_apps",
+   "category": "desktop",
+   "phrases": [
+    "default browser",
+    "default app",
+    "default programs",
+    "default apps",
+    "open with",
+    "file association",
+    "changing default",
+    "wrong program opens"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "blurry_text",
+   "category": "desktop",
+   "phrases": [
+    "blurry text",
+    "text blurry",
+    "blurry fonts",
+    "font blurry",
+    "fuzzy text",
+    "blurry apps",
+    "text too small",
+    "high dpi"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "desktop_background",
+   "category": "desktop",
+   "phrases": [
+    "wallpaper",
+    "desktop background",
+    "background black",
+    "background settings lost"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "activation",
+   "category": "system",
+   "phrases": [
+    "activate windows",
+    "activation",
+    "not activated",
+    "windows license",
+    "product key",
+    "activate watermark",
+    "license expire"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "game_performance",
+   "category": "gaming",
+   "phrases": [
+    "game slow",
+    "low fps",
+    "fps drop",
+    "game stutter",
+    "game lag",
+    "games lag",
+    "fps",
+    "game freezes"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "onedrive_problem",
+   "category": "cloud",
+   "phrases": [
+    "onedrive",
+    "one drive",
+    "cloud sync",
+    "not syncing",
+    "onedrive slow"
+   ],
+   "weight": 5
+  },
+  {
+   "id": "file_sharing",
+   "category": "network",
+   "phrases": [
+    "shared folder",
+    "network drive",
+    "file sharing",
+    "cannot ping",
+    "network computers",
+    "mapped drive",
+    "network discovery",
+    "other computer not visible"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "vpn_problem",
+   "category": "network",
+   "phrases": [
+    "vpn",
+    "vpn not connecting",
+    "cannot connect vpn"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "hotspot_problem",
+   "category": "network",
+   "phrases": [
+    "hotspot",
+    "mobile hotspot",
+    "share internet"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "file_locked",
+   "category": "storage",
+   "phrases": [
+    "cannot delete",
+    "unable delete",
+    "file in use",
+    "folder in use",
+    "access denied",
+    "need permission",
+    "not delete folder",
+    "delete file not exist"
+   ],
+   "weight": 3
+  }
+ ],
+ "related_categories": {
+  "no_sound": [
+   "drivers"
+  ],
+  "mic_not_working": [
+   "drivers"
+  ],
+  "headphones_not_detected": [
+   "drivers"
+  ],
+  "wrong_audio_device": [],
+  "audio_quality": [
+   "drivers",
+   "performance"
+  ],
+  "no_internet": [
+   "drivers"
+  ],
+  "wifi_problem": [
+   "drivers"
+  ],
+  "limited_connectivity": [],
+  "dns_error": [],
+  "ethernet_problem": [
+   "drivers"
+  ],
+  "slow_internet": [
+   "performance"
+  ],
+  "bluetooth_problem": [
+   "drivers"
+  ],
+  "slow_pc": [
+   "storage",
+   "power",
+   "security"
+  ],
+  "freezing": [
+   "storage",
+   "system",
+   "apps",
+   "hardware"
+  ],
+  "slow_startup": [
+   "storage"
+  ],
+  "high_disk": [
+   "storage"
+  ],
+  "high_cpu": [
+   "security"
+  ],
+  "overheating": [
+   "performance"
+  ],
+  "battery_drain": [
+   "performance"
+  ],
+  "display_flicker": [
+   "drivers"
+  ],
+  "graphics_driver": [
+   "drivers"
+  ],
+  "black_screen": [
+   "drivers",
+   "system"
+  ],
+  "multi_monitor": [
+   "drivers"
+  ],
+  "bsod": [
+   "drivers",
+   "storage",
+   "hardware"
+  ],
+  "random_restart": [
+   "power",
+   "drivers",
+   "hardware"
+  ],
+  "boot_problem": [
+   "storage",
+   "performance"
+  ],
+  "system_files": [
+   "storage"
+  ],
+  "update_failed": [
+   "storage",
+   "system"
+  ],
+  "app_wont_open": [
+   "system",
+   "security"
+  ],
+  "app_crash": [
+   "system"
+  ],
+  "install_failed": [
+   "storage",
+   "update"
+  ],
+  "missing_dll": [
+   "system"
+  ],
+  "store_problem": [
+   "network",
+   "update"
+  ],
+  "disk_errors": [
+   "system"
+  ],
+  "virus_suspected": [
+   "performance"
+  ],
+  "keyboard_problem": [
+   "drivers",
+   "bluetooth"
+  ],
+  "mouse_problem": [
+   "drivers",
+   "bluetooth"
+  ],
+  "device_not_detected": [
+   "input",
+   "storage"
+  ],
+  "driver_problem": [
+   "display",
+   "audio",
+   "network"
+  ],
+  "files_lost": [
+   "storage",
+   "security"
+  ],
+  "unsaved_work": [
+   "apps"
+  ],
+  "undo_recent_change": [
+   "update",
+   "system"
+  ],
+  "brightness_stuck": [
+   "drivers",
+   "power"
+  ],
+  "brightness_changes": [
+   "power"
+  ],
+  "brightness_no_effect": [
+   "drivers"
+  ],
+  "printer_problem": [
+   "drivers"
+  ],
+  "print_stuck": [],
+  "camera_problem": [
+   "drivers"
+  ],
+  "wrong_time": [
+   "network"
+  ],
+  "keyboard_wrong_letters": [
+   "input"
+  ],
+  "search_not_working": [
+   "system"
+  ],
+  "browser_hijacked": [
+   "security"
+  ],
+  "popups": [
+   "security"
+  ],
+  "hardware_problem": [
+   "drivers",
+   "storage",
+   "power"
+  ],
+  "pin_problem": [],
+  "forgot_password": [],
+  "bitlocker_key": [],
+  "wrong_profile": [
+   "recovery"
+  ],
+  "shutdown_problem": [],
+  "wont_sleep": [],
+  "wakes_itself": [],
+  "sleeps_too_soon": [],
+  "wont_wake": [
+   "display",
+   "drivers"
+  ],
+  "usb_drive_problem": [
+   "storage",
+   "drivers"
+  ],
+  "phone_not_detected": [
+   "drivers"
+  ],
+  "desktop_icons": [],
+  "explorer_slow": [
+   "system",
+   "storage"
+  ],
+  "default_apps": [],
+  "blurry_text": [
+   "display"
+  ],
+  "desktop_background": [],
+  "activation": [],
+  "game_performance": [
+   "performance",
+   "display",
+   "power"
+  ],
+  "onedrive_problem": [],
+  "file_sharing": [],
+  "vpn_problem": [],
+  "hotspot_problem": [],
+  "file_locked": []
+ },
+ "device_error_codes": {
+  "1": "The device is not configured correctly. The driver may need to be reinstalled.",
+  "3": "The driver may be corrupted, or the system is running low on memory.",
+  "10": "The device cannot start. The driver failed to initialise the hardware.",
+  "12": "The device cannot find enough free resources (resource conflict).",
+  "14": "The device cannot work properly until the computer is restarted.",
+  "18": "The drivers for this device need to be reinstalled.",
+  "19": "Windows cannot start this device because its configuration information in the registry is incomplete or damaged.",
+  "21": "Windows is removing this device.",
+  "22": "This device is disabled.",
+  "24": "This device is not present, is not working properly, or does not have all its drivers installed.",
+  "28": "The drivers for this device are not installed.",
+  "29": "This device is disabled because the firmware of the device did not give it the required resources.",
+  "31": "This device is not working properly because Windows cannot load the drivers required.",
+  "32": "A driver (service) for this device has been disabled.",
+  "37": "Windows cannot initialise the device driver for this hardware.",
+  "38": "Windows cannot load the device driver because a previous instance is still in memory. Restart required.",
+  "39": "Windows cannot load the device driver for this hardware. The driver may be corrupted or missing.",
+  "41": "Windows loaded the driver but cannot find the hardware device.",
+  "43": "Windows stopped this device because it reported problems (often a hardware or USB fault).",
+  "45": "This hardware device is not connected to the computer.",
+  "47": "Windows cannot use this device because it was prepared for safe removal.",
+  "48": "The driver for this device was blocked because it has known problems with Windows.",
+  "52": "Windows cannot verify the digital signature for this driver."
+ },
+ "bugchecks": {
+  "0x0000000a": {
+   "name": "IRQL_NOT_LESS_OR_EQUAL",
+   "cause": "A driver accessed memory it should not. Usually a faulty or outdated driver; occasionally faulty RAM.",
+   "advice": "Update or roll back recently changed drivers; run Windows Memory Diagnostic."
+  },
+  "0x0000001a": {
+   "name": "MEMORY_MANAGEMENT",
+   "cause": "Memory management error, commonly faulty RAM or a driver corrupting memory.",
+   "advice": "Run Windows Memory Diagnostic; if errors are found the RAM module is faulty (hardware)."
+  },
+  "0x0000003b": {
+   "name": "SYSTEM_SERVICE_EXCEPTION",
+   "cause": "Exception in a system service, usually a graphics, antivirus or other kernel driver.",
+   "advice": "Update graphics drivers and security software; check system files."
+  },
+  "0x00000050": {
+   "name": "PAGE_FAULT_IN_NONPAGED_AREA",
+   "cause": "Invalid memory reference by a driver, antivirus, or faulty RAM/disk.",
+   "advice": "Check disk health, run memory diagnostic, update drivers."
+  },
+  "0x0000007e": {
+   "name": "SYSTEM_THREAD_EXCEPTION_NOT_HANDLED",
+   "cause": "A system thread raised an unhandled exception, usually a driver.",
+   "advice": "Update the driver named in the crash; check graphics driver first."
+  },
+  "0x0000007f": {
+   "name": "UNEXPECTED_KERNEL_MODE_TRAP",
+   "cause": "Hardware failure (RAM, overheating, overclocking) or driver problems.",
+   "advice": "Remove overclocking, check temperatures, run memory diagnostic."
+  },
+  "0x0000009f": {
+   "name": "DRIVER_POWER_STATE_FAILURE",
+   "cause": "A driver failed during sleep, hibernate or wake.",
+   "advice": "Update network, graphics and chipset drivers; disable fast startup if it repeats."
+  },
+  "0x000000d1": {
+   "name": "DRIVER_IRQL_NOT_LESS_OR_EQUAL",
+   "cause": "A driver (often network or storage) accessed invalid memory.",
+   "advice": "Update network and storage drivers."
+  },
+  "0x000000ef": {
+   "name": "CRITICAL_PROCESS_DIED",
+   "cause": "A critical Windows process stopped. Often corrupted system files or failing storage.",
+   "advice": "Run system file repair (SFC/DISM) and check disk health."
+  },
+  "0x00000124": {
+   "name": "WHEA_UNCORRECTABLE_ERROR",
+   "cause": "Hardware reported a fatal error: CPU, RAM, overheating, power supply or overclocking.",
+   "advice": "This is usually hardware. Remove overclocks, check cooling and power; software cannot repair failing hardware."
+  },
+  "0x00000133": {
+   "name": "DPC_WATCHDOG_VIOLATION",
+   "cause": "A driver took too long, commonly storage (SSD firmware/SATA AHCI) drivers.",
+   "advice": "Update SSD firmware and storage controller drivers."
+  },
+  "0x00000139": {
+   "name": "KERNEL_SECURITY_CHECK_FAILURE",
+   "cause": "Kernel data corruption, usually an incompatible driver or memory problems.",
+   "advice": "Update drivers, run SFC/DISM and memory diagnostic."
+  },
+  "0x0000001e": {
+   "name": "KMODE_EXCEPTION_NOT_HANDLED",
+   "cause": "A kernel-mode program generated an exception, usually a driver.",
+   "advice": "Update recently installed drivers."
+  },
+  "0x000000c2": {
+   "name": "BAD_POOL_CALLER",
+   "cause": "A driver made a bad memory pool request.",
+   "advice": "Update or remove recently installed drivers and security software."
+  },
+  "0x00000116": {
+   "name": "VIDEO_TDR_FAILURE",
+   "cause": "The graphics driver stopped responding and could not recover.",
+   "advice": "Update the graphics driver; check GPU temperatures."
+  },
+  "0x00000101": {
+   "name": "CLOCK_WATCHDOG_TIMEOUT",
+   "cause": "A CPU core stopped responding. Usually hardware, overclocking or BIOS issues.",
+   "advice": "Update BIOS, remove overclocking; may indicate CPU/hardware failure."
+  },
+  "0x0000007a": {
+   "name": "KERNEL_DATA_INPAGE_ERROR",
+   "cause": "Windows could not read data from the disk (paging file). Often failing disk or cable.",
+   "advice": "Check disk health immediately and back up your files."
+  },
+  "0x00000077": {
+   "name": "KERNEL_STACK_INPAGE_ERROR",
+   "cause": "Could not read kernel data from disk. Often failing disk.",
+   "advice": "Check disk health and back up your files."
+  },
+  "0x000000f4": {
+   "name": "CRITICAL_OBJECT_TERMINATION",
+   "cause": "A critical process terminated, often due to storage failure.",
+   "advice": "Check disk health and cables."
+  }
+ },
+ "update_error_codes": {
+  "0x80070002": "Update files are missing or corrupt (the download cache needs resetting).",
+  "0x80070003": "Update path not found (the download cache needs resetting).",
+  "0x8024402c": "Could not reach Windows Update servers (network/proxy problem).",
+  "0x80240034": "The update download failed (download cache).",
+  "0x80073712": "The component store is damaged (needs DISM repair).",
+  "0x800f081f": "Component store source files are missing (needs DISM repair).",
+  "0x800f0922": "The update could not install, often too little space in the system reserved partition or no connection.",
+  "0x80070070": "Not enough disk space to install the update.",
+  "0x8007000d": "Update data is invalid or corrupt.",
+  "0x80244022": "Windows Update service unavailable (temporary server or network issue).",
+  "0x80070643": "Installation failure (often Defender definition or .NET updates).",
+  "0x800705b4": "The operation timed out (network or service problem).",
+  "0x80240fff": "Update search failed.",
+  "0x8024a105": "Update failed to download.",
+  "0xc1900101": "Driver incompatibility during a feature update."
+ }
+}

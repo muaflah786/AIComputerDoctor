@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.buildenv/
+build/
+dist/
+*.spec.bak
+.venv/
+venv/
+*.log
+ci-output/

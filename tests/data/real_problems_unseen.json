@@ -1,0 +1,534 @@
+[
+ {
+  "text": "Windows 10 computer paired w/ bluetooth speaker, but doesn't send music to speaker",
+  "year": 2016,
+  "views": 446977,
+  "source": "https://superuser.com/questions/1024006/windows-10-computer-paired-w-bluetooth-speaker-but-doesnt-send-music-to-speak",
+  "expect": [
+   "bluetooth_problem",
+   "no_sound"
+  ]
+ },
+ {
+  "text": "Realtek HD Audio low and bad quality sound after Windows 10 upgrade",
+  "year": 2015,
+  "views": 417815,
+  "source": "https://superuser.com/questions/958121/realtek-hd-audio-low-and-bad-quality-sound-after-windows-10-upgrade",
+  "expect": [
+   "audio_quality"
+  ]
+ },
+ {
+  "text": "Bluetooth headphones - \"Uncheck Handsfree Telephony profile\" did not work",
+  "year": 2016,
+  "views": 285008,
+  "source": "https://superuser.com/questions/1036379/bluetooth-headphones-uncheck-handsfree-telephony-profile-did-not-work",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Dual monitor setup issue - Both monitors detected but 2nd screen Is black",
+  "year": 2015,
+  "views": 273626,
+  "source": "https://superuser.com/questions/1008957/dual-monitor-setup-issue-both-monitors-detected-but-2nd-screen-is-black",
+  "expect": [
+   "multi_monitor",
+   "black_screen"
+  ]
+ },
+ {
+  "text": "Unable to select printer as default (Error 0x00000709​)",
+  "year": 2015,
+  "views": 225108,
+  "source": "https://superuser.com/questions/904919/unable-to-select-printer-as-default-error-0x00000709",
+  "expect": [
+   "printer_problem"
+  ]
+ },
+ {
+  "text": "Why does Windows 10 fail to boot after an HDD clone to SSD?",
+  "year": 2016,
+  "views": 173676,
+  "source": "https://superuser.com/questions/1093305/why-does-windows-10-fail-to-boot-after-an-hdd-clone-to-ssd",
+  "expect": [
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "Keyboard not working but making clicking sounds",
+  "year": 2023,
+  "views": 144817,
+  "source": "https://superuser.com/questions/1778681/keyboard-not-working-but-making-clicking-sounds",
+  "expect": [
+   "keyboard_problem"
+  ]
+ },
+ {
+  "text": "Laptop HDMI to DVI monitor not working \"no signal\"",
+  "year": 2016,
+  "views": 85465,
+  "source": "https://superuser.com/questions/1106034/laptop-hdmi-to-dvi-monitor-not-working-no-signal",
+  "expect": [
+   "black_screen",
+   "multi_monitor"
+  ]
+ },
+ {
+  "text": "Windows 10 Scroll Wheel Not Working In All Windows",
+  "year": 2015,
+  "views": 77933,
+  "source": "https://superuser.com/questions/948603/windows-10-scroll-wheel-not-working-in-all-windows",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Epson WorkForce WF-3640 mechanical issue during initial setup; errors 0xF1, 0xEA, 0xE8, or 0xE1, or \"paper jam\" with no paper in paper path",
+  "year": 2015,
+  "views": 70882,
+  "source": "https://superuser.com/questions/969824/epson-workforce-wf-3640-mechanical-issue-during-initial-setup-errors-0xf1-0xea",
+  "expect": [
+   "printer_problem"
+  ]
+ },
+ {
+  "text": "My SSD has extremely slow write speed. Any ideas what could be the issue?",
+  "year": 2015,
+  "views": 69643,
+  "source": "https://superuser.com/questions/877568/my-ssd-has-extremely-slow-write-speed-any-ideas-what-could-be-the-issue",
+  "expect": [
+   "high_disk",
+   "slow_pc",
+   "disk_errors"
+  ]
+ },
+ {
+  "text": "Unable to boot Windows 10 after cloning to SSD",
+  "year": 2018,
+  "views": 58884,
+  "source": "https://superuser.com/questions/1290536/unable-to-boot-windows-10-after-cloning-to-ssd",
+  "expect": [
+   "boot_problem"
+  ]
+ },
+ {
+  "text": "Disk usage at 100% during startup",
+  "year": 2023,
+  "views": 56942,
+  "source": "https://superuser.com/questions/1769435/disk-usage-at-100-during-startup",
+  "expect": [
+   "high_disk"
+  ]
+ },
+ {
+  "text": "DisplayPort Link Failure after monitor sleep?",
+  "year": 2015,
+  "views": 55173,
+  "source": "https://superuser.com/questions/945362/displayport-link-failure-after-monitor-sleep",
+  "expect": [
+   "black_screen",
+   "multi_monitor",
+   "wont_wake"
+  ]
+ },
+ {
+  "text": "Windows 10 on asus x44h touchpad scolling not working",
+  "year": 2015,
+  "views": 55114,
+  "source": "https://superuser.com/questions/947914/windows-10-on-asus-x44h-touchpad-scolling-not-working",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "USB ports in LG27UD88-W computer display not working",
+  "year": 2016,
+  "views": 45236,
+  "source": "https://superuser.com/questions/1136864/usb-ports-in-lg27ud88-w-computer-display-not-working",
+  "expect": [
+   "device_not_detected",
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "Bluetooth setting disappeared from both settings and device manager",
+  "year": 2016,
+  "views": 40074,
+  "source": "https://superuser.com/questions/1153912/bluetooth-setting-disappeared-from-both-settings-and-device-manager",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Internal card reader fails after upgrade to Windows 10 - \"Device could not be migrated\"",
+  "year": 2015,
+  "views": 32756,
+  "source": "https://superuser.com/questions/951744/internal-card-reader-fails-after-upgrade-to-windows-10-device-could-not-be-mi",
+  "expect": [
+   "usb_drive_problem",
+   "device_not_detected",
+   "driver_problem"
+  ]
+ },
+ {
+  "text": "Audio doesn't works after I mute and unmute it",
+  "year": 2015,
+  "views": 31809,
+  "source": "https://superuser.com/questions/1017822/audio-doesnt-works-after-i-mute-and-unmute-it",
+  "expect": [
+   "no_sound"
+  ]
+ },
+ {
+  "text": "How do I prevent the Windows 10 \"Maintenance Activator\" from waking my PC randomly (even after disabling wake timers)?",
+  "year": 2016,
+  "views": 30143,
+  "source": "https://superuser.com/questions/1131231/how-do-i-prevent-the-windows-10-maintenance-activator-from-waking-my-pc-random",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Laptop battery charging stuck at 90%",
+  "year": 2015,
+  "views": 29281,
+  "source": "https://superuser.com/questions/1008462/laptop-battery-charging-stuck-at-90",
+  "expect": [
+   "battery_drain"
+  ]
+ },
+ {
+  "text": "Windows 10 keeps waking from sleep",
+  "year": 2015,
+  "views": 25415,
+  "source": "https://superuser.com/questions/964751/windows-10-keeps-waking-from-sleep",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Windows 10 fails to assign drive letter to external USB hard disk drive on plugin",
+  "year": 2017,
+  "views": 24241,
+  "source": "https://superuser.com/questions/1174034/windows-10-fails-to-assign-drive-letter-to-external-usb-hard-disk-drive-on-plugi",
+  "expect": [
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "Bluetooth media controls not working windows 10",
+  "year": 2015,
+  "views": 23366,
+  "source": "https://superuser.com/questions/1002214/bluetooth-media-controls-not-working-windows-10",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "How to fix Windows slow response to Bluetooth mouse and keyboard",
+  "year": 2022,
+  "views": 22127,
+  "source": "https://superuser.com/questions/1755386/how-to-fix-windows-slow-response-to-bluetooth-mouse-and-keyboard",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Thinkpad T470 touchpad buttons not working after upgrading to Windows 10 Pro",
+  "year": 2017,
+  "views": 21732,
+  "source": "https://superuser.com/questions/1211873/thinkpad-t470-touchpad-buttons-not-working-after-upgrading-to-windows-10-pro",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Windows 8: 100% SSD Activity, 0 R/W Speed: System Hang Issue",
+  "year": 2015,
+  "views": 18861,
+  "source": "https://superuser.com/questions/1016152/windows-8-100-ssd-activity-0-r-w-speed-system-hang-issue",
+  "expect": [
+   "high_disk",
+   "freezing"
+  ]
+ },
+ {
+  "text": "Surface touchpad not working",
+  "year": 2015,
+  "views": 15634,
+  "source": "https://superuser.com/questions/1000681/surface-touchpad-not-working",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "How to seriously troubleshoot extremely slow network printing?",
+  "year": 2018,
+  "views": 15300,
+  "source": "https://superuser.com/questions/1318900/how-to-seriously-troubleshoot-extremely-slow-network-printing",
+  "expect": [
+   "printer_problem",
+   "print_stuck"
+  ]
+ },
+ {
+  "text": "Error printing from Chrome: \"The selected printer is not available or not installed correctly. Check your printer or try selecting another printer.\"",
+  "year": 2021,
+  "views": 13962,
+  "source": "https://superuser.com/questions/1628767/error-printing-from-chrome-the-selected-printer-is-not-available-or-not-instal",
+  "expect": [
+   "printer_problem"
+  ]
+ },
+ {
+  "text": "Bluetooth device disappeared on Windows 10 Asus ZenBook",
+  "year": 2020,
+  "views": 13563,
+  "source": "https://superuser.com/questions/1552410/bluetooth-device-disappeared-on-windows-10-asus-zenbook",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "My computer keeps waking from sleep without any obvious reason",
+  "year": 2018,
+  "views": 11725,
+  "source": "https://superuser.com/questions/1305652/my-computer-keeps-waking-from-sleep-without-any-obvious-reason",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Unable to install Canon printer drivers for a network connection while using an account with administrative privileges",
+  "year": 2020,
+  "views": 11404,
+  "source": "https://superuser.com/questions/1613041/unable-to-install-canon-printer-drivers-for-a-network-connection-while-using-an",
+  "expect": [
+   "printer_problem",
+   "driver_problem"
+  ]
+ },
+ {
+  "text": "Touchpad freezing after Windows 10 update on ELAN input device",
+  "year": 2016,
+  "views": 10942,
+  "source": "https://superuser.com/questions/1072781/touchpad-freezing-after-windows-10-update-on-elan-input-device",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Issue with PC waking up immediately after entering sleep mode",
+  "year": 2023,
+  "views": 10227,
+  "source": "https://superuser.com/questions/1788475/issue-with-pc-waking-up-immediately-after-entering-sleep-mode",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Lenovo X1 Carbon suddenly slows when AC is attached",
+  "year": 2015,
+  "views": 9036,
+  "source": "https://superuser.com/questions/954862/lenovo-x1-carbon-suddenly-slows-when-ac-is-attached",
+  "expect": [
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "SSD has SMART test PASSED but fails self-testing",
+  "year": 2023,
+  "views": 8943,
+  "source": "https://superuser.com/questions/1777506/ssd-has-smart-test-passed-but-fails-self-testing",
+  "expect": [
+   "disk_errors"
+  ]
+ },
+ {
+  "text": "USB 3.0 randomly disconnecting and reconnecting, not power config",
+  "year": 2015,
+  "views": 7924,
+  "source": "https://superuser.com/questions/994493/usb-3-0-randomly-disconnecting-and-reconnecting-not-power-config",
+  "expect": [
+   "device_not_detected",
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "External SSD not working with USB C to A cable",
+  "year": 2018,
+  "views": 7012,
+  "source": "https://superuser.com/questions/1356309/external-ssd-not-working-with-usb-c-to-a-cable",
+  "expect": [
+   "usb_drive_problem"
+  ]
+ },
+ {
+  "text": "Bitlocker decryption stuck at 82.1% (No disk activity)",
+  "year": 2020,
+  "views": 6991,
+  "source": "https://superuser.com/questions/1559509/bitlocker-decryption-stuck-at-82-1-no-disk-activity",
+  "expect": [
+   "bitlocker_key"
+  ]
+ },
+ {
+  "text": "Mouse pointer issue (cursor \"skips\" or \"slips\" and doesn't change cursor image)",
+  "year": 2019,
+  "views": 5600,
+  "source": "https://superuser.com/questions/1512115/mouse-pointer-issue-cursor-skips-or-slips-and-doesnt-change-cursor-image",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Why doesn’t Windows 8.1 detect a Motorola S11 Flex HD Bluetooth headset?",
+  "year": 2015,
+  "views": 5194,
+  "source": "https://superuser.com/questions/886052/why-doesn-t-windows-8-1-detect-a-motorola-s11-flex-hd-bluetooth-headset",
+  "expect": [
+   "bluetooth_problem",
+   "headphones_not_detected"
+  ]
+ },
+ {
+  "text": "Why is my mouse cursor randomly jumping to the top right corner and clicks?",
+  "year": 2025,
+  "views": 4853,
+  "source": "https://superuser.com/questions/1904782/why-is-my-mouse-cursor-randomly-jumping-to-the-top-right-corner-and-clicks",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Does Bluetooth 5 fix the sound quality issues with using headphones audio+mic at the same time?",
+  "year": 2019,
+  "views": 3950,
+  "source": "https://superuser.com/questions/1455413/does-bluetooth-5-fix-the-sound-quality-issues-with-using-headphones-audiomic-at",
+  "expect": [
+   "bluetooth_problem",
+   "audio_quality"
+  ]
+ },
+ {
+  "text": "Why is Windows 10 freezing for a second everytime the background changes?",
+  "year": 2018,
+  "views": 3815,
+  "source": "https://superuser.com/questions/1302367/why-is-windows-10-freezing-for-a-second-everytime-the-background-changes",
+  "expect": [
+   "freezing"
+  ]
+ },
+ {
+  "text": "Windows Task automatically wakes my computer, but doesn't put it back to sleep after",
+  "year": 2019,
+  "views": 3711,
+  "source": "https://superuser.com/questions/1454626/windows-task-automatically-wakes-my-computer-but-doesnt-put-it-back-to-sleep-a",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "Hibernating laptop randomly wakes up and stays on when lid is closed",
+  "year": 2016,
+  "views": 3358,
+  "source": "https://superuser.com/questions/1143209/hibernating-laptop-randomly-wakes-up-and-stays-on-when-lid-is-closed",
+  "expect": [
+   "wakes_itself"
+  ]
+ },
+ {
+  "text": "keyboard randomly repeating keystroke when plugged in",
+  "year": 2019,
+  "views": 3320,
+  "source": "https://superuser.com/questions/1487754/keyboard-randomly-repeating-keystroke-when-plugged-in",
+  "expect": [
+   "keyboard_problem"
+  ]
+ },
+ {
+  "text": "2TB Seagate External GoFlex external hard drive failure: Is there anything I can do?",
+  "year": 2015,
+  "views": 2717,
+  "source": "https://superuser.com/questions/969704/2tb-seagate-external-goflex-external-hard-drive-failure-is-there-anything-i-can",
+  "expect": [
+   "usb_drive_problem",
+   "disk_errors"
+  ]
+ },
+ {
+  "text": "Why is my Windows unbearably slow?",
+  "year": 2015,
+  "views": 2699,
+  "source": "https://superuser.com/questions/917151/why-is-my-windows-unbearably-slow",
+  "expect": [
+   "slow_pc"
+  ]
+ },
+ {
+  "text": "Windows 10: Bluetooth headset's media play button doesn't work",
+  "year": 2016,
+  "views": 2653,
+  "source": "https://superuser.com/questions/1030358/windows-10-bluetooth-headsets-media-play-button-doesnt-work",
+  "expect": [
+   "bluetooth_problem"
+  ]
+ },
+ {
+  "text": "Why does my touchpad sometimes not work unless I hold my finger on it for a few seconds?",
+  "year": 2022,
+  "views": 1865,
+  "source": "https://superuser.com/questions/1736111/why-does-my-touchpad-sometimes-not-work-unless-i-hold-my-finger-on-it-for-a-few",
+  "expect": [
+   "mouse_problem"
+  ]
+ },
+ {
+  "text": "Laptop used to be unable to run on battery alone, despite it displaying as 90% charged; then it suddenly started working",
+  "year": 2022,
+  "views": 1554,
+  "source": "https://superuser.com/questions/1726989/laptop-used-to-be-unable-to-run-on-battery-alone-despite-it-displaying-as-90-c",
+  "expect": [
+   "battery_drain"
+  ]
+ },
+ {
+  "text": "My External Hard Drive fell and I cannot access storage anymore. How can I fix it?",
+  "year": 2015,
+  "views": 1366,
+  "source": "https://superuser.com/questions/948999/my-external-hard-drive-fell-and-i-cannot-access-storage-anymore-how-can-i-fix-i",
+  "expect": [
+   "usb_drive_problem",
+   "disk_errors"
+  ]
+ },
+ {
+  "text": "Why does my webcam not work on Chrome, but works with other apps?",
+  "year": 2025,
+  "views": 895,
+  "source": "https://superuser.com/questions/1869597/why-does-my-webcam-not-work-on-chrome-but-works-with-other-apps",
+  "expect": [
+   "camera_problem"
+  ]
+ },
+ {
+  "text": "Why am I experiencing a power / charging issue on my Asus E410K notebook PC?",
+  "year": 2025,
+  "views": 742,
+  "source": "https://superuser.com/questions/1904219/why-am-i-experiencing-a-power-charging-issue-on-my-asus-e410k-notebook-pc",
+  "expect": [
+   "battery_drain"
+  ]
+ },
+ {
+  "text": "Laptop constantly draining its battery by turning on randomly",
+  "year": 2021,
+  "views": 220,
+  "source": "https://superuser.com/questions/1615510/laptop-constantly-draining-its-battery-by-turning-on-randomly",
+  "expect": [
+   "battery_drain",
+   "wakes_itself"
+  ]
+ }
+]

@@ -1,0 +1,47 @@
+AI COMPUTER DOCTOR - RECOVERY USB STICK
+=======================================
+
+There are two ways to use this USB stick.
+
+
+1) THE COMPUTER WORKS (Windows starts)
+--------------------------------------
+Open this USB stick in File Explorer and double-click START.cmd
+The normal AI Computer Doctor opens. Type the problem in your own words
+(for example "no sound" or "Wi-Fi keeps dropping").
+Nothing is installed on the computer.
+
+
+2) WINDOWS DOES NOT START
+-------------------------
+a) Turn the computer off. Plug in this USB stick.
+b) Turn it on and press the boot menu key again and again straight away:
+     F12  (Dell, Lenovo, Acer, Toshiba, many others)
+     F9   (HP)       Esc then F9 (some HP)
+     F11  (MSI, some desktops)     F8 (ASUS desktops)
+     Esc  (ASUS laptops)           F10 (some Samsung)
+   If no boot menu appears, restart and try another key from the list.
+c) In the boot menu choose the USB stick (it may be called "UEFI: <stick name>").
+d) The recovery doctor starts by itself in a black window. You use the
+   keyboard only (no mouse): type a number and press Enter.
+
+Main menu (what each choice does):
+  - Find out why Windows does not start ......... only reads, changes nothing
+  - Repair the problems found .................. asks before each repair
+  - Fix everything ............................. one YES for all safe repairs
+  - Rescue my files to another drive ........... copies, never deletes
+  - Copy my files back from Windows.old ........ only if that folder exists
+  - Make a separate D: drive for files ......... shrinks C:, erases nothing
+  - Add the doctor to the start-up menu ........ so you can use it without this stick
+  - Install Windows ............................ ONLY shown when no Windows is found
+
+Nothing is changed until you type YES (capital letters) and press Enter.
+Everything that is changed is saved on this stick first, in "recovery-backups".
+Reports are saved on this stick in "recovery-reports".
+
+If the computer has BitLocker, you need the 48-digit recovery key.
+It is at aka.ms/myrecoverykey (sign in on another device).
+
+To install Windows when none is found: also plug in a Windows 11 installation
+USB stick (made with Microsoft's free Media Creation Tool), then choose
+"Install Windows". You are offered to rescue files first.
