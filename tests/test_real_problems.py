@@ -277,6 +277,19 @@ function Add-PartitionAccessPath { $global:touched = $true }
         self.assertIn("services", r.data)
 
 
+class TimeLimitTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "uses sh")
+    def test_limit_holds_when_a_helper_keeps_the_output_open(self):
+        import subprocess
+        import time
+        from aicd.core.executor import run_limited
+        self.assertEqual(run_limited(["sh", "-c", "echo hi"], 10).stdout, b"hi\n")
+        t = time.time()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_limited(["sh", "-c", "sleep 12 & sleep 12"], 1)
+        self.assertLess(time.time() - t, 8)
+
+
 class WindowsSevenTests(unittest.TestCase):
     def test_newer_commands_are_skipped_not_misread(self):
         from unittest import mock

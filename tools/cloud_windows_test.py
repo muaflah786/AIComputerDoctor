@@ -123,12 +123,14 @@ def run_repairs(out: Path) -> dict:
         row = {"name": rid, "steps": {}}
         st = row["steps"]
         b = runner.run(brk, timeout=60)
+        print(time.strftime("%H:%M:%S"), rid, "broken:", b.ok, flush=True)
         st["broken"] = b.ok and value(truth) == bad
         if not st["broken"]:
             row.update(result="not tested", detail=b.error or f"value is {value(truth)}")
             rows.append(row)
             continue
         s = engine.diagnose_and_repair(complaint, CloudUI())
+        print(time.strftime("%H:%M:%S"), rid, "doctor finished:", s.overall, flush=True)
         p = next((p for p in s.problems if p.finding.id == fid), None)
         st["found"] = p is not None
         st["said"] = p.outcome if p else ""
@@ -151,6 +153,7 @@ def run_repairs(out: Path) -> dict:
     for sc in {"1": SCENARIOS[:2], "2": SCENARIOS[2:]}.get(part, SCENARIOS):
         b = runner.run(sc.break_script, timeout=60)
         row = {"name": sc.name, "steps": {"broken": b.ok}}
+        print(time.strftime("%H:%M:%S"), sc.name, "broken:", b.ok, flush=True)
         if b.ok:
             s = engine.diagnose_and_repair(sc.complaint, CloudUI())
             p = next((p for p in s.problems if p.finding.id == sc.expect), None)
@@ -161,6 +164,18 @@ def run_repairs(out: Path) -> dict:
         else:
             row.update(result="not tested", detail=b.error)
         rows.append(row)
+    if part != "2":             # public DNS: change, measure, put back
+        rep = REPAIRS["net.set_public_dns"]
+        dns = ("$i = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric)[0].InterfaceIndex\n"
+               "@{ value = (@((Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4).ServerAddresses) -join ',') }")
+        old = value(dns)
+        saved = runner.run(rep.backup_script, {}, timeout=60)
+        done = runner.run(rep.script, {}, timeout=90)
+        mid = value(dns)
+        runner.run(rep.rollback_script, {}, timeout=90, backup=saved.data)
+        back = value(dns)
+        ok = saved.ok and done.ok and mid == "1.1.1.1,8.8.8.8" and back == old
+        rows.append({"name": "Public DNS set and put back", "steps": {}, "result": "passed" if ok else "FAILED", "detail": f"{old} -> {mid} -> {back} {done.error or saved.error or ''}"})
     refused = runner.run(REPAIRS["usb.assign_letter"].script, {"disk": 0, "partition": 1}, timeout=60)
     ok = not refused.ok and "not a USB drive" in (refused.error or "")
     rows.append({"name": "USB repair refuses the computer's own disk", "steps": {}, "result": "passed" if ok else "FAILED", "detail": refused.error})

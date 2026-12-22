@@ -112,7 +112,7 @@ def disk_test(out: Path) -> list[dict]:
 
     def empty_and_no_letter():
         shutil.rmtree(S / "EFI")
-        sh(["powershell", "-NoProfile", "-Command", "Get-Partition -DriveLetter S | Remove-PartitionAccessPath -AccessPath 'S:\\'"])
+        diskpart("select volume S", "remove letter=S")
         d._roots = [W]                                    # as in Windows PE, where this partition has no letter
         r = fix("boot_missing")
         d._roots = [W, S]

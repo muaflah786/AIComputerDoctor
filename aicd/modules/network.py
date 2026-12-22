@@ -26,14 +26,16 @@ foreach ($d in @(Get-CimInstance Win32_PnPEntity -Filter "PNPClass='Net'" -Error
 
 IPCONFIG_SCRIPT = r"""
 $out = @()
-foreach ($c in @(Get-NetIPConfiguration -ErrorAction SilentlyContinue)) {
-    if (-not $c.NetAdapter -or $c.NetAdapter.Status -ne 'Up') { continue }
-    $ip4 = @($c.IPv4Address | ForEach-Object { $_.IPAddress })
-    $gw = @($c.IPv4DefaultGateway | ForEach-Object { $_.NextHop })
-    $dns = @($c.DNSServer | Where-Object { $_.AddressFamily -eq 2 } | ForEach-Object { $_.ServerAddresses })
-    $dhcp = [string](Get-NetIPInterface -InterfaceIndex $c.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp
-    $out += [pscustomobject]@{ alias = $c.InterfaceAlias; ifindex = $c.InterfaceIndex; desc = $c.InterfaceDescription;
-        ipv4 = $ip4; gateway = $gw; dns = $dns; dhcp = $dhcp; virtual = [bool]$c.NetAdapter.Virtual }
+# Not Get-NetIPConfiguration: it stops with an error on computers with several virtual adapters.
+foreach ($a in @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Sort-Object ifIndex -Unique)) {
+    $i = [int]$a.ifIndex
+    $if = @(Get-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue)
+    if ($if.Count -eq 0) { continue }
+    $ip4 = @(Get-NetIPAddress -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
+    $gw = @(Get-NetRoute -InterfaceIndex $i -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | ForEach-Object { $_.NextHop })
+    $dns = @(Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue | ForEach-Object { $_.ServerAddresses })
+    $out += [pscustomobject]@{ alias = [string]$a.Name; ifindex = $i; desc = [string]$a.InterfaceDescription;
+        ipv4 = $ip4; gateway = $gw; dns = $dns; dhcp = [string]$if[0].Dhcp; virtual = [bool]$a.Virtual }
 }
 @{ configs = $out }
 """
@@ -550,7 +552,8 @@ Start-Sleep -Seconds 4
            "Changes the DNS servers of the active connection to Cloudflare (1.1.1.1) and Google (8.8.8.8). "
            "The previous settings are saved and can be restored from History.", CATEGORY,
            r"""
-$idx = @(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | ForEach-Object { $_.InterfaceIndex })
+$idx = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | ForEach-Object { [int]$_.InterfaceIndex } | Sort-Object -Unique | Where-Object { $n = $_; @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.ifIndex -eq $n -and $_.Status -eq 'Up' }).Count -gt 0 })
+if ($idx.Count -eq 0) { throw 'No connected network was found.' }
 foreach ($i in $idx) { Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses @('1.1.1.1', '8.8.8.8') }
 Clear-DnsClientCache
 Start-Sleep -Seconds 2
@@ -558,10 +561,11 @@ Start-Sleep -Seconds 2
 """, risk=RISK_MODERATE, admin=True, verify_checks=("net.connectivity",),
            backup_script=r"""
 $saved = @()
-foreach ($c in @(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' })) {
-    $static = @((Get-DnsClientServerAddress -InterfaceIndex $c.InterfaceIndex -AddressFamily IPv4).ServerAddresses)
-    $dhcpDns = [string](Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($c.NetAdapter.InterfaceGuid)" -Name NameServer -ErrorAction SilentlyContinue).NameServer
-    $saved += [pscustomobject]@{ ifindex = $c.InterfaceIndex; servers = $static; manual = $dhcpDns }
+foreach ($i in @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | ForEach-Object { [int]$_.InterfaceIndex } | Sort-Object -Unique | Where-Object { $n = $_; @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.ifIndex -eq $n -and $_.Status -eq 'Up' }).Count -gt 0 })) {
+    $guid = @(Get-NetAdapter | Where-Object { $_.ifIndex -eq $i })[0].InterfaceGuid
+    $static = @((Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4).ServerAddresses)
+    $dhcpDns = [string](Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid" -Name NameServer -ErrorAction SilentlyContinue).NameServer
+    $saved += [pscustomobject]@{ ifindex = $i; servers = $static; manual = $dhcpDns }
 }
 @{ interfaces = $saved }
 """,

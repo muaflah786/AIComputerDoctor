@@ -106,6 +106,29 @@ def _parse_envelope(text: str) -> tuple[bool, Any, str]:
     return False, None, str(env.get("error") or "Unknown error")
 
 
+def run_limited(args: list, timeout: float, **kwargs) -> subprocess.CompletedProcess:
+    """subprocess.run with a time limit that always holds. On its own, subprocess.run stops the program but then waits
+    without a limit for helpers that program started and that still hold its output open."""
+    proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+        return subprocess.CompletedProcess(args, proc.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        if IS_WINDOWS:          # the program and everything it started
+            subprocess.Popen(["taskkill", "/T", "/F", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, creationflags=0x08000000).wait(15)
+        proc.kill()
+        try:
+            proc.communicate(timeout=3)
+        except subprocess.TimeoutExpired:
+            for pipe in (proc.stdout, proc.stderr):     # a helper survived: leave it, do not wait for it
+                try:
+                    pipe.close()
+                except (OSError, ValueError):
+                    pass
+        raise
+
+
 class PowerShellRunner:
     """Runs the shipped scripts with timeouts, without console windows, with optional elevation.
 
@@ -178,7 +201,7 @@ class PowerShellRunner:
                 # modules that do not fit it. Without the variable it uses its own folders.
                 kwargs["env"] = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
         try:
-            proc = subprocess.run(args, capture_output=True, timeout=timeout, **kwargs)
+            proc = run_limited(args, timeout, **kwargs)
         except subprocess.TimeoutExpired:
             return PSResult(False, error=f"Timed out after {timeout} seconds", timed_out=True,
                             duration=time.monotonic() - start)

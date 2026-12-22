@@ -296,6 +296,7 @@ class RescueDoctor(ExtrasMixin):
 
     def _start_partition(self) -> Optional[str]:
         """Letter of the partition the computer starts from, found by its type, even when it is empty or has no letter.
+        (Windows does not report such a letter in DriveLetter, only in AccessPaths.)
         The disk Windows is on comes first; USB drives (this stick too) are never used."""
         uefi = self.firmware() == "uefi"
         win = next((str(r)[0] for r in self.roots() if present(r / "Windows" / "System32" / "config" / "SYSTEM")), "")
@@ -305,7 +306,7 @@ class RescueDoctor(ExtrasMixin):
                 f"$w = @(Get-Partition -DriveLetter '{win}' -ErrorAction SilentlyContinue)[0].DiskNumber; "
                 "@(Get-Disk | Where-Object { $_.BusType -ne 'USB' } | Sort-Object { $_.Number -ne $w } | "
                 f"Get-Partition -ErrorAction SilentlyContinue | Where-Object {{ {kind} }} | ForEach-Object {{ @{{ disk = $_.DiskNumber; "
-                "part = $_.PartitionNumber; letter = $(if ([int][char]$_.DriveLetter) { [string]$_.DriveLetter } else { '' }) } })")
+                "part = $_.PartitionNumber; letter = [string]@($_.AccessPaths | Where-Object { $_ -match '^[A-Z]:' } | ForEach-Object { $_.Substring(0, 1) })[0] } })")
         except Exception as exc:
             self.note(f"Start-up partition not found: {exc}")
             return None
