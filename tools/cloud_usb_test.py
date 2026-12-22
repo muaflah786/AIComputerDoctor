@@ -103,6 +103,10 @@ def disk_test(out: Path) -> list[dict]:
         d.attempts.clear()
         r = d.repair(next(i for i in found if i.id == expect), win, lambda t: True)
         left = [i.id for i in bad()]
+        now = d._start_partition()
+        print("start-up partition is", now, flush=True)
+        if now != "S:":                                   # Windows or the doctor chose another letter: back to S for the next test
+            diskpart(f"select volume {now[0]}", f"remove letter={now[0]}", "assign letter=S")
         listing = sh(["bcdedit", "/store", str(BCD), "/enum", "osloader"], check=False)
         return r.outcome == "fixed" and not left and "partition=W:" in listing, f"{ids} -> {r.outcome}: {r.message}; left {left}"
 
