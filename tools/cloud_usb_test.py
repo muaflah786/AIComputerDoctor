@@ -76,6 +76,24 @@ def make_stick():
     diskpart(f"select vdisk file={STICK}", "detach vdisk")
 
 
+WATCHED = ("Windows/System32/startnet.cmd", "Users/Sara/Documents/thesis.docx", "Users/Sara/Pictures/cat.jpg", "Windows.old/Users/Sara/Documents/old-letter.docx")
+
+
+def contents() -> dict:
+    """The watched files as they are on the PC's disk right now (its Windows partition has the letter W or gets it)."""
+    for step in (("attach vdisk",), ("select partition 3", "assign letter=W"), ("select partition 4", "assign letter=W")):
+        try:
+            diskpart(f"select vdisk file={VHD}", *step)
+        except RuntimeError:
+            pass
+        if (W / "Users/Sara").exists():
+            break
+        time.sleep(3)
+    found = {n: (W / n).read_bytes() if (W / n).exists() else b"MISSING" for n in WATCHED}
+    detach()
+    return found
+
+
 def detach():
     diskpart(f"select vdisk file={VHD}", "detach vdisk")
 
@@ -339,6 +357,8 @@ def boot_test(out: Path, easy: bool = False) -> list[dict]:
     make_disk()
     remove_bcd()                                   # the PC cannot start any more
     detach()
+    original = contents()
+    print("before:", {n: (len(b), b[:24]) for n, b in original.items()}, flush=True)
     if not easy:
         make_stick()
 
@@ -376,6 +396,11 @@ def boot_test(out: Path, easy: bool = False) -> list[dict]:
     vm.wait_changed("started-from-own-disk", first, 1200)
     after = green(vm)
     vm.stop()
+    now = contents()
+    print("after:", {n: (len(b), b[:24]) for n, b in now.items()}, flush=True)
+    same = now == original and all(b.strip(b"\0") and b != b"MISSING" for b in original.values())
+    rows.append({"name": "The files on the PC are the same as before the rescue, byte for byte", "ok": same,
+                 "detail": "all the same" if same else str([n for n in WATCHED if now[n] != original[n]])})
     rows.append({"name": "Without its boot files the PC does not start", "ok": before < 0.02, "detail": f"{before:.0%} of the screen is the green start screen"})
     rows.append({"name": "Started from the USB stick and repaired by keyboard, the PC starts from its own disk", "ok": after > 0.3,
                  "detail": f"{after:.0%} of the screen is the green start screen"})
