@@ -32,6 +32,7 @@ Main menu (what each choice does):
   - Rescue my files to another drive ........... copies, never deletes
   - Copy my files back from Windows.old ........ only if that folder exists
   - Make a separate D: drive for files ......... shrinks C:, erases nothing
+                                                 (not on every stick)
   - Add the doctor to the start-up menu ........ so you can use it without this stick
   - Install Windows ............................ ONLY shown when no Windows is found
 

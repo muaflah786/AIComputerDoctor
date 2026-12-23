@@ -55,7 +55,7 @@ def make_disk():
     sh(["dism", "/Apply-Image", f"/ImageFile:{PE / 'media' / 'sources' / 'boot.wim'}", "/Index:1", "/ApplyDir:W:\\"], 1800)
     (W / "Windows" / "System32" / "winpeshl.ini").unlink(missing_ok=True)       # otherwise it would start something else
     startnet = W / "Windows" / "System32" / "startnet.cmd"
-    startnet.write_text("@echo off\r\nwpeinit\r\ncolor 2F\r\ncls\r\necho.\r\necho   THIS PC STARTED FROM ITS OWN DISK\r\n", encoding="ascii")
+    startnet.write_bytes(b"@echo off\r\nwpeinit\r\ncolor 2F\r\ncls\r\necho.\r\necho   THIS PC STARTED FROM ITS OWN DISK\r\n")
     for p, text in ((W / "Users/Sara/Documents/thesis.docx", "important"), (W / "Users/Sara/Pictures/cat.jpg", "cat"),
                     (W / "Windows.old/Users/Sara/Documents/old-letter.docx", "old")):
         p.parent.mkdir(parents=True, exist_ok=True)

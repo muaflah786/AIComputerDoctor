@@ -1,10 +1,10 @@
 # Feature status: implemented, simulated, awaiting real-world testing
 
-Version 1.19.0. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
+Version 1.20.0. Development continues in phases from the audit (docs/AUDIT.md); each phase is recorded below.
 
 How each feature has been tested:
 - **Real PC**: run on the real Windows 11 test computer (the test PC). Most of these were read-only runs.
-- **Automated**: unit and scenario tests against a simulated Windows or Linux system (352 tests, all passing; 2 need a real model or internet and are skipped by default).
+- **Automated**: unit and scenario tests against a simulated Windows or Linux system (356 tests, all passing; 2 need a real model or internet and are skipped by default).
 - **Simulated only**: works in tests and on simulated systems, but has not run on real hardware yet.
 
 Every feature below is implemented and covered by automated tests. The last column shows what real-world
@@ -265,3 +265,14 @@ now found without PowerShell.
 
 **Not shown yet:** a real computer started from a real stick, Secure Boot, half-installed updates, crashing drivers, damaged registry files, BitLocker, old BIOS
 computers, and any real computer that does not start.
+
+## USB stick with a double-click (1.20.0)
+
+| Change | Tested how | Real computer |
+|---|---|---|
+| `MAKE USB STICK.cmd`: uses Windows' own recovery system (Windows RE); no installation or download | Run on a GitHub-hosted Windows Server 2025 with a 64 GB virtual stick. A virtual PC with deleted boot files was started from it, repaired by keyboard and started from its own disk again | **Not yet: no physical stick, no Windows 10 or 11 PC** |
+| Files of the PC unchanged by the rescue | Four files compared byte for byte before and after, with both kinds of stick | Not yet |
+| Without PowerShell on the stick "split C:" is hidden and the disk's health report is named as not read | Automated + seen in the virtual PC | Not yet |
+
+Known risks: PCs whose recovery system was removed cannot make a stick this way (the tool says so). A stick made on an old Windows may not know the
+storage of a very new PC. Older BIOS computers and Secure Boot were not tested.

@@ -334,6 +334,9 @@ needs Microsoft WinDbg; the summary says so.
 
 ## USB Recovery Doctor (for a Windows that does not start)
 
+**Make the stick:** double-click `MAKE USB STICK` in the program folder, type the number of the stick, then ERASE. Nothing has to be installed. The way
+with Microsoft's Windows ADK described below still works and also offers splitting C:.
+
 A bootable USB stick with Windows PE and a text-menu doctor that works on the broken Windows from
 outside. It can:
 - unlock a BitLocker drive with its recovery key;

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.20.0] - 2026-12-23
+
+### New
+- **MAKE USB STICK:** make the recovery stick with a double-click. Nothing has to be installed or downloaded: it uses the recovery system that Windows 10 and 11 already have. Sticks larger than 32 GB work too. Only USB drives are offered, and the stick is erased only after you type ERASE.
+- The recovery menu shows only what the stick can do, and says when the disk's own health report could not be read.
+
+### Tests
+- The rescue of a PC that does not start is now also tested with a stick made this way, and the files on the PC are compared before and after, byte for byte.
+
 ## [1.19.0] - 2026-12-23
 
 First public release.

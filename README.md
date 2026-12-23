@@ -62,18 +62,25 @@ These are real pictures from the automatic test: a virtual PC whose boot files w
 **What no software can do:** if the computer shows nothing at all when you press the power button (no light, no fan, no maker's
 logo), it is a hardware fault such as the power supply, battery, memory or motherboard. No USB stick can start there.
 
-<details><summary><b>How to make the USB stick</b></summary>
+### Make the USB stick: nothing to install
 
-1. Install Microsoft's free [Windows ADK and its Windows PE add-on](https://learn.microsoft.com/windows-hardware/get-started/adk-install).
-2. Open PowerShell in the program's `recovery` folder and run, with your stick's letter instead of `E:`
+1. Download the zip from the [latest release](https://github.com/muaflah786/AIComputerDoctor/releases/latest) on a working Windows 10 or 11 PC and extract it.
+2. Plug in a USB stick (2 GB or more) and double-click **MAKE USB STICK**.
+3. Type the number of the stick, then the word ERASE. **Everything on the stick is erased**; internal disks are never offered.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File make_recovery_usb.ps1 -Drive E:
-   ```
-3. **The stick is erased.** The script accepts only USB drives and asks you to type the letter again.
+It uses the small recovery system that Windows already has, so there is nothing to download. That computer itself is not changed.
 
-A ready-made image is not offered, because it would contain Microsoft's Windows PE files, which have their own licence terms.
-The program folder also runs directly from any USB stick on a PC that works, without installing.
+<details><summary><b>Other way, with Microsoft's Windows ADK</b></summary>
+
+This stick can also split C: to make a separate drive for files. Install Microsoft's free [Windows ADK and its Windows PE add-on](https://learn.microsoft.com/windows-hardware/get-started/adk-install),
+then run this in the program's `recovery` folder, with your stick's letter:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File make_recovery_usb.ps1 -Drive E:
+```
+
+A ready-made image is not offered, because it would contain Microsoft's files, which have their own licence terms.
+
 </details>
 
 ## Install

@@ -1,4 +1,4 @@
 """AI Computer Doctor - offline-first Windows 11 diagnosis and repair."""
 
-__version__ = "1.19.0"
+__version__ = "1.20.0"
 APP_NAME = "AI Computer Doctor"
