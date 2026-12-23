@@ -1,4 +1,4 @@
-# Push a tag such as v1.19.0 to build and publish a release with checksums.
+# A new version tag such as v1.19.0, pushed or made with "Draft a new release" on GitHub, builds and publishes a release with checksums.
 name: Release
 on:
   push:
@@ -31,4 +31,10 @@ jobs:
           (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
           awk -v v="$V" '$0 ~ "^## \\["v"\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
           test -s notes.md
-          gh release create "$GITHUB_REF_NAME" out/* --title "AI Computer Doctor $V" --notes-file notes.md
+          # a release made by hand on GitHub gets the files and notes; otherwise a new one is made
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" out/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "AI Computer Doctor $V" --notes-file notes.md --latest
+          else
+            gh release create "$GITHUB_REF_NAME" out/* --title "AI Computer Doctor $V" --notes-file notes.md
+          fi
