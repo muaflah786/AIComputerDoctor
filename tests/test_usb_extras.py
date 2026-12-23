@@ -321,6 +321,43 @@ class WindowsOldTests(Base):
         self.assertFalse(any("Windows.old" in o[0] for o in m.options()))
 
 
+class EasyStickTests(unittest.TestCase):
+    """MAKE USB STICK.cmd: no installation, never an internal disk, erased only after two answers."""
+
+    def setUp(self):
+        self.ps = (REPO / "tools" / "make_usb_easy.ps1").read_text()
+
+    def test_only_usb_sticks_and_confirmed(self):
+        self.assertIn("($d.BusType -eq 'USB') -or $test", self.ps)
+        self.assertIn("-not $d.IsBoot -and -not $d.IsSystem", self.ps)
+        self.assertIn("$env:RUNNER_ENVIRONMENT -eq 'github-hosted'", self.ps, "the test switch works nowhere else")
+        self.assertLess(self.ps.index("-cne 'ERASE'"), self.ps.index("'clean'"), "erased only after the word ERASE")
+        self.assertLess(self.ps.index("$again = Get-Disk"), self.ps.index("'clean'"), "checked again right before erasing")
+
+    def test_nothing_is_installed_or_downloaded(self):
+        for bad in ("winget", "choco", "Invoke-WebRequest", "http://", "https://", "adksetup", "bcdboot.exe'", "/setactive"):
+            self.assertNotIn(bad + " " if bad == "winget" else bad, self.ps.replace("'bcdboot.exe'", ""))
+        for line in self.ps.splitlines():
+            if "bcdedit.exe'" in line and "Native" in line:
+                self.assertRegex(line, "/store|/createstore", "never this computer's own start-up configuration")
+
+    def test_shipped_with_the_program(self):
+        for f in ("build_exe.bat", ".github/workflows/build.yml"):
+            text = (REPO / f).read_text()
+            for name in ("make_usb_easy.ps1", "start-doctor.cmd", "MAKE USB STICK.cmd"):
+                self.assertIn(name, text, f)
+
+    def test_menu_without_powershell_hides_split(self):
+        rig = Rig()
+        self.addCleanup(rig.tmp.cleanup)
+        with letterless(rig.c):
+            m = Menu(rig.doctor, say=lambda s: None)
+            m.win = rig.win()
+            self.assertTrue(any("split C:" in o[0] for o in m.options()))
+            rig.doctor.has_powershell = lambda: False
+            self.assertFalse(any("split C:" in o[0] for o in m.options()))
+
+
 class PendriveFilesTests(unittest.TestCase):
     def test_start_files_exist_and_are_simple(self):
         usb = REPO / "tools" / "usb"

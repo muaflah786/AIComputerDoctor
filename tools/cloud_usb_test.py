@@ -53,6 +53,7 @@ def make_disk():
              "create partition efi size=200", "format quick fs=fat32 label=SYSTEM", "assign letter=S", "create partition msr size=16",
              "create partition primary", "format quick fs=ntfs label=Windows", "assign letter=W")
     sh(["dism", "/Apply-Image", f"/ImageFile:{PE / 'media' / 'sources' / 'boot.wim'}", "/Index:1", "/ApplyDir:W:\\"], 1800)
+    (W / "Windows" / "System32" / "winpeshl.ini").unlink(missing_ok=True)       # otherwise it would start something else
     startnet = W / "Windows" / "System32" / "startnet.cmd"
     startnet.write_text("@echo off\r\nwpeinit\r\ncolor 2F\r\ncls\r\necho.\r\necho   THIS PC STARTED FROM ITS OWN DISK\r\n", encoding="ascii")
     for p, text in ((W / "Users/Sara/Documents/thesis.docx", "important"), (W / "Users/Sara/Pictures/cat.jpg", "cat"),
@@ -312,12 +313,35 @@ class VM:
         self.log.close()
 
 
-def boot_test(out: Path) -> list[dict]:
+def easy_stick():
+    """The stick as a person makes it: by "MAKE USB STICK.cmd", from this Windows' own recovery system, on a 64 GB stick."""
+    WORK.mkdir(exist_ok=True)
+    diskpart(f"create vdisk file={STICK} maximum=65536 type=expandable", f"select vdisk file={STICK}", "attach vdisk")
+    number = sh(["powershell", "-NoProfile", "-Command", "(Get-Disk | Where-Object Location -like '*stick.vhdx*').Number"]).strip()
+    p = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "dist/AIComputerDoctor/recovery/make_usb_easy.ps1"),
+                        "-TestDisk", number], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout.decode("utf-8", "replace"), flush=True)
+    if p.returncode:
+        raise RuntimeError("the stick was not made")
+    letter = sh(["powershell", "-NoProfile", "-Command", f"(Get-Partition -DiskNumber {number}).DriveLetter"]).strip()
+    left = list(Path("C:\\").glob("aicd_usb_*"))
+    image = PE / "media" / "sources" / "boot.wim"          # the "PC" of this test gets the same small Windows
+    image.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(f"{letter}:\\sources\\boot.wim", image)
+    print("temporary folders left:", left, flush=True)
+    diskpart(f"select vdisk file={STICK}", "detach vdisk")
+
+
+def boot_test(out: Path, easy: bool = False) -> list[dict]:
     rows = []
+    if easy:
+        easy_stick()
     make_disk()
     remove_bcd()                                   # the PC cannot start any more
     detach()
-    make_stick()
+    if not easy:
+        make_stick()
+
     def green(vm) -> float:                        # the start screen of the PC's own Windows is green
         _, rgb = vm.shot("final")
         return sum(1 for r, g, b in rgb.getdata() if g > 90 and r < 80 and b < 80) / (32 * 18)
@@ -341,7 +365,7 @@ def boot_test(out: Path) -> list[dict]:
     vm.wait_changed("fixed", repairing, 1200)
     time.sleep(240)                                # the new check afterwards takes a while on this slow virtual PC
     done, _ = vm.shot("checked-again")
-    vm.type("11\n")                                # Restart the computer
+    vm.type("10\n" if easy else "11\n")            # Restart the computer (without PowerShell there is no "split C:")
     asks = vm.wait_changed("restart-question", done, 300) or done
     vm.type("YES\n")
     vm.wait_changed("restarting", asks, 200)
@@ -366,7 +390,7 @@ def main() -> int:
         return 1
     mode, out = sys.argv[1], Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    rows = (disk_test if mode == "disk" else boot_test)(out)
+    rows = {"disk": disk_test, "boot": boot_test, "easy": lambda o: boot_test(o, easy=True)}[mode](out)
     (out / f"usb-{mode}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     with open(os.environ.get("GITHUB_STEP_SUMMARY") or os.devnull, "a", encoding="utf-8") as fh:
         fh.write(f"## Recovery USB: {mode}\n\n| Test | Result |\n|---|---|\n" + "".join(f"| {r['name']} | {'passed' if r['ok'] else '**FAILED**'} |\n" for r in rows) + "\n")

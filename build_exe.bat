@@ -23,6 +23,9 @@ pyinstaller --noconfirm --clean AIComputerDoctor.spec || goto fail
 python -c "import aicd; print(aicd.__version__)" > dist\AIComputerDoctor\version.txt || goto fail
 if not exist dist\AIComputerDoctor\recovery mkdir dist\AIComputerDoctor\recovery
 copy /y tools\make_recovery_usb.ps1 dist\AIComputerDoctor\recovery\ >nul || goto fail
+copy /y tools\make_usb_easy.ps1 dist\AIComputerDoctor\recovery\ >nul || goto fail
+copy /y tools\start-doctor.cmd dist\AIComputerDoctor\recovery\ >nul || goto fail
+copy /y "tools\MAKE USB STICK.cmd" dist\AIComputerDoctor\ >nul || goto fail
 if not exist dist\AIComputerDoctor\recovery\usb mkdir dist\AIComputerDoctor\recovery\usb
 copy /y tools\usb\* dist\AIComputerDoctor\recovery\usb\ >nul || goto fail
 echo.

@@ -27,6 +27,9 @@ jobs:
           python -c "import aicd; print(aicd.__version__)" > dist\AIComputerDoctor\version.txt || exit /b 1
           mkdir dist\AIComputerDoctor\recovery\usb
           copy /y tools\make_recovery_usb.ps1 dist\AIComputerDoctor\recovery\ || exit /b 1
+          copy /y tools\make_usb_easy.ps1 dist\AIComputerDoctor\recovery\ || exit /b 1
+          copy /y tools\start-doctor.cmd dist\AIComputerDoctor\recovery\ || exit /b 1
+          copy /y "tools\MAKE USB STICK.cmd" dist\AIComputerDoctor\ || exit /b 1
           copy /y tools\usb\* dist\AIComputerDoctor\recovery\usb\ || exit /b 1
           copy /y LICENSE dist\AIComputerDoctor\LICENSE.txt || exit /b 1
       - name: The program opens and stays open

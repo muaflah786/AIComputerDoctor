@@ -55,8 +55,9 @@ class Menu:
                   ("Rescue my files to another drive", self.rescue)]
             if self.d.windows_old_users(self.win):
                 o.append(("Copy my files back from Windows.old", self.copy_back))
-            o += [("Make a separate D: drive for files (split C:)", self.split),
-                  ("Add or remove the doctor in the computer's start-up menu", self.boot_entry),
+            if self.d.has_powershell():         # the small recovery system of Windows itself has none
+                o.append(("Make a separate D: drive for files (split C:)", self.split))
+            o += [("Add or remove the doctor in the computer's start-up menu", self.boot_entry),
                   ("Put a removed driver back", self.restore_drivers)]
         else:
             o += [("Install Windows (only because no Windows was found)", self.install_windows),

@@ -168,6 +168,11 @@ class RescueDoctor(ExtrasMixin):
         self.unseen_start_partition = False
 
     # ---- helpers
+    @staticmethod
+    def has_powershell() -> bool:
+        import shutil
+        return os.name != "nt" or bool(shutil.which("powershell.exe"))
+
     def roots(self) -> list[Path]:
         return list(self._roots) if self._roots is not None else drive_roots()
 
@@ -272,6 +277,10 @@ class RescueDoctor(ExtrasMixin):
         code, out = self.cmd.run(["powershell", "-NoProfile", "-Command",
                                   "Get-CimInstance -Namespace root\\wmi -ClassName MSStorageDriver_FailurePredictStatus "
                                   "| ForEach-Object { $_.PredictFailure }"], 90)
+        if code == -2:
+            return [Issue("smart_unread", "The disk's own health report was not read",
+                          "This recovery system has no PowerShell to ask the disk. Unusual noises or repeated errors still mean: copy your files first.",
+                          "info", "possible")]
         if code == 0 and re.search(r"\bTrue\b", out):
             return [Issue("disk_failing", "The disk reports that it is about to fail (SMART warning)",
                           "The drive's own self-monitoring predicts a failure.", "critical", "hardware",
